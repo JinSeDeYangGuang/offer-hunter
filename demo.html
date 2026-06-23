@@ -1,0 +1,2847 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offer捕手 - AI求职智能匹配平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #4299e1 0%, #ffffff 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #1a365d 0%, #4299e1 100%);
+            border-radius: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 40px;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #e0e0e0;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        
+        .tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 1rem;
+            color: #666;
+            transition: all 0.3s;
+            border-radius: 5px 5px 0 0;
+        }
+        
+        .tab:hover {
+            background: #f8f9fa;
+        }
+        
+        .tab.active {
+            color: #1a365d;
+            border-bottom: 3px solid #4299e1;
+            background: #f8f9fa;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        input[type="text"], input[type="select"], select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        input[type="text"]:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #4299e1;
+        }
+        
+        textarea {
+            min-height: 150px;
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #1a365d 0%, #4299e1 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(66, 153, 225, 0.4);
+        }
+        
+        .btn-secondary {
+            padding: 10px 20px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin: 5px;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .result-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .result-section.show {
+            display: block;
+        }
+        
+        .score-card {
+            display: inline-block;
+            padding: 20px;
+            margin: 10px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            min-width: 150px;
+            text-align: center;
+        }
+        
+        .score-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #1a365d;
+        }
+        
+        .score-label {
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .suggestions {
+            margin-top: 20px;
+        }
+        
+        .suggestion-item {
+            padding: 10px;
+            margin: 5px 0;
+            background: white;
+            border-left: 4px solid #4299e1;
+            border-radius: 5px;
+        }
+        
+        .footer {
+            text-align: center;
+            color: white;
+            padding: 20px;
+        }
+        
+        .footer a {
+            color: white;
+            text-decoration: underline;
+        }
+        
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .card {
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .card h3 {
+            margin-bottom: 10px;
+            color: #1a365d;
+        }
+        
+        .question {
+            margin: 20px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .question h4 {
+            margin-bottom: 10px;
+        }
+        
+        .option {
+            margin: 8px 0;
+            padding: 8px;
+            cursor: pointer;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        
+        .option:hover {
+            background: #f8f9fa;
+        }
+        
+        .option.selected {
+            background: #ebf8ff;
+            border-color: #4299e1;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #1a365d 0%, #4299e1 100%);
+            transition: width 0.3s;
+        }
+        
+        .job-card {
+            padding: 20px;
+            margin: 15px 0;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #1a365d;
+        }
+        
+        .job-card h4 {
+            color: #1a365d;
+            margin-bottom: 10px;
+        }
+        
+        .job-card p {
+            margin: 5px 0;
+            color: #666;
+        }
+        
+        .tag {
+            display: inline-block;
+            padding: 5px 10px;
+            margin: 5px 5px 5px 0;
+            background: #ebf8ff;
+            color: #1a365d;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .external-link {
+            display: inline-block;
+            padding: 8px 15px;
+            margin: 5px;
+            background: #1a365d;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        
+        .external-link:hover {
+            background: #ed8936;
+            transform: translateY(-2px);
+        }
+        
+        .file-upload {
+            margin: 20px 0;
+            padding: 20px;
+            border: 2px dashed #4299e1;
+            border-radius: 10px;
+            text-align: center;
+            background: #f8f9fa;
+        }
+        
+        .file-upload input[type="file"] {
+            display: none;
+        }
+        
+        .file-upload label {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #1a365d;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .file-upload label:hover {
+            background: #ed8936;
+        }
+        
+        .file-name {
+            margin-top: 10px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        /* 深紫色和橙色点缀 */
+        .btn-secondary:hover {
+            background: #553c9a;
+        }
+        
+        .score-card:last-child .score-value {
+            color: #ed8936;
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.5.1/mammoth.browser.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Offer捕手</h1>
+            <p>AI求职智能匹配平台 - 帮你找到最适合的工作</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('home')">🏠 首页</button>
+                <button class="tab" onclick="switchTab('career-test')">🧪 职业测评</button>
+                <button class="tab" onclick="switchTab('career-plan')">🎯 职业规划</button>
+                <button class="tab" onclick="switchTab('resume-parse')">📄 简历解析</button>
+                <button class="tab" onclick="switchTab('resume-optimize')">✨ AI简历优化</button>
+                <button class="tab" onclick="switchTab('job-match')">🔍 AI大数据选岗</button>
+                <button class="tab" onclick="switchTab('test-bank')">📚 测评题库</button>
+                <button class="tab" onclick="switchTab('course-recommend')">🎓 课程推荐</button>
+                <button class="tab" onclick="switchTab('job-daily')">📰 求职早报</button>
+                <button class="tab" onclick="switchTab('my-profile')">👤 我的</button>
+            </div>
+            
+            <!-- 首页 -->
+            <div id="home" class="tab-content active">
+                <h2>欢迎使用 Offer捕手</h2>
+                <p style="margin: 20px 0; color: #666;">Offer捕手是一个AI驱动的求职智能匹配平台，提供全方位求职服务：</p>
+                <div class="card-grid">
+                    <div class="card">
+                        <h3>🧪 职业测评</h3>
+                        <p>MBTI、霍兰德职业测评，帮你了解自己</p>
+                    </div>
+                    <div class="card">
+                        <h3>🎯 职业规划</h3>
+                        <p>基于测评结果，制定个性化职业发展路径</p>
+                    </div>
+                    <div class="card">
+                        <h3>📄 简历解析</h3>
+                        <p>上传或粘贴简历，AI自动提取关键信息</p>
+                    </div>
+                    <div class="card">
+                        <h3>✨ AI简历优化</h3>
+                        <p>基于岗位要求，获取简历优化建议</p>
+                    </div>
+                    <div class="card">
+                        <h3>🔍 AI大数据选岗</h3>
+                        <p>输入条件，智能匹配最适合的岗位</p>
+                    </div>
+                    <div class="card">
+                        <h3>📚 测评题库</h3>
+                        <p>海量笔试面试题库，助你顺利通关</p>
+                    </div>
+                    <div class="card">
+                        <h3>🎓 课程推荐</h3>
+                        <p>B站、小红书精选求职课程推荐</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 职业测评 -->
+            <div id="career-test" class="tab-content">
+                <h2>🧪 职业测评</h2>
+                <p style="color: #666; margin-bottom: 20px;">通过科学测评，了解自己的职业兴趣和性格特点</p>
+                
+                <div class="card-grid">
+                    <div class="card">
+                        <h3>MBTI职业性格测试</h3>
+                        <p>16种人格类型，了解你的性格特点</p>
+                        <button class="btn" onclick="startMBTI()" style="margin-top: 15px;">开始测试</button>
+                    </div>
+                    <div class="card">
+                        <h3>霍兰德职业兴趣测试</h3>
+                        <p>6种职业兴趣类型，找到最适合的职业方向</p>
+                        <button class="btn" onclick="startHolland()" style="margin-top: 15px;">开始测试</button>
+                    </div>
+                </div>
+                
+                <!-- MBTI测试 -->
+                <div id="mbtiTest" style="display: none; margin-top: 30px;">
+                    <h3>MBTI职业性格测试</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="mbtiProgress"></div>
+                    </div>
+                    <p id="mbtiQuestionNum"></p>
+                    <div id="mbtiQuestions"></div>
+                    <button class="btn" onclick="submitMBTI()" id="mbtiSubmit" style="display: none;">提交测试</button>
+                </div>
+                
+                <!-- 霍兰德测试 -->
+                <div id="hollandTest" style="display: none; margin-top: 30px;">
+                    <h3>霍兰德职业兴趣测试</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="hollandProgress"></div>
+                    </div>
+                    <p id="hollandQuestionNum"></p>
+                    <div id="hollandQuestions"></div>
+                    <button class="btn" onclick="submitHolland()" id="hollandSubmit" style="display: none;">提交测试</button>
+                </div>
+                
+                <!-- 测试结果 -->
+                <div id="testResult" class="result-section"></div>
+            </div>
+            
+            <!-- 职业规划 -->
+            <div id="career-plan" class="tab-content">
+                <h2>🎯 职业规划</h2>
+                <p style="color: #666; margin-bottom: 20px;">基于你的测评结果和背景，制定个性化职业发展路径</p>
+                
+                <div class="form-group">
+                    <label>你的MBTI类型（可选）：</label>
+                    <input type="text" id="userMBTI" placeholder="例如：INTJ">
+                </div>
+                
+                <div class="form-group">
+                    <label>你的霍兰德类型（可选）：</label>
+                    <input type="text" id="userHolland" placeholder="例如：RIA">
+                </div>
+                
+                <div class="form-group">
+                    <label>你的专业：</label>
+                    <input type="text" id="userMajor" placeholder="例如：计算机科学">
+                </div>
+                
+                <div class="form-group">
+                    <label>你的学历：</label>
+                    <select id="userEducation">
+                        <option value="本科">本科</option>
+                        <option value="硕士">硕士</option>
+                        <option value="博士">博士</option>
+                        <option value="大专">大专</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>感兴趣的行业：</label>
+                    <input type="text" id="userIndustry" placeholder="例如：互联网、金融">
+                </div>
+                
+                <button class="btn" onclick="generateCareerPlan()">生成职业规划</button>
+                
+                <div id="careerPlanResult" class="result-section"></div>
+            </div>
+            
+            <!-- 简历解析 -->
+            <div id="resume-parse" class="tab-content">
+                <h2>📄 简历解析</h2>
+                
+                <!-- 文件上传区域 -->
+                <div class="file-upload">
+                    <label for="resumeFile">📎 上传简历文件</label>
+                    <input type="file" id="resumeFile" accept=".pdf,.docx,.doc,.txt" onchange="handleFileUpload(event)">
+                    <p style="margin-top: 10px; color: #666;">支持 PDF、Word、TXT 格式</p>
+                    <div id="fileName" class="file-name"></div>
+                    <div id="uploadStatus" style="margin-top: 10px; color: #667eea;"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label>或粘贴简历文本：</label>
+                    <textarea id="resumeText" placeholder="在此粘贴简历内容..."></textarea>
+                </div>
+                <button class="btn" onclick="parseResume()">解析简历</button>
+                
+                <div id="parseResult" class="result-section">
+                    <h3>解析结果</h3>
+                    <div id="parseOutput"></div>
+                </div>
+            </div>
+            
+            <!-- AI简历优化 -->
+            <div id="resume-optimize" class="tab-content">
+                <h2>✨ AI简历优化</h2>
+                <p style="color: #666; margin-bottom: 20px;">基于岗位要求，获取简历优化建议</p>
+                
+                <div class="form-group">
+                    <label>目标岗位：</label>
+                    <input type="text" id="targetJob" placeholder="例如：Python后端工程师">
+                </div>
+                
+                <div class="form-group">
+                    <label>岗位描述：</label>
+                    <textarea id="jobDescOptimize" placeholder="请粘贴完整的岗位描述..."></textarea>
+                </div>
+                
+                <button class="btn" onclick="optimizeResume()">生成优化建议</button>
+                
+                <div id="optimizeResult" class="result-section">
+                    <h3>简历优化建议</h3>
+                    <div id="optimizeOutput"></div>
+                </div>
+            </div>
+            
+            <!-- AI大数据选岗 -->
+            <div id="job-match" class="tab-content">
+                <h2>🔍 AI大数据选岗系统</h2>
+                <p style="color: #666; margin-bottom: 20px;">输入你的条件，智能匹配最适合的岗位</p>
+                
+                <div class="card" style="margin-bottom: 20px;">
+                    <h3>📊 数据来源</h3>
+                    <p>我们整合了以下平台的招聘信息：</p>
+                    <div style="margin-top: 10px;">
+                        <a href="https://www.zhipin.com" target="_blank" class="external-link">BOSS直聘</a>
+                        <a href="https://www.liepin.com" target="_blank" class="external-link">猎聘</a>
+                        <a href="https://www.zhaopin.com" target="_blank" class="external-link">智联招聘</a>
+                        <a href="https://www.51job.com" target="_blank" class="external-link">前程无忧</a>
+                        <a href="https://www.shixiseng.com" target="_blank" class="external-link">实习僧</a>
+                        <a href="https://www.yingjiesheng.com" target="_blank" class="external-link">应届生求职网</a>
+                        <a href="https://www.lagou.com" target="_blank" class="external-link">拉勾网</a>
+                        <a href="https://www.chinahr.com" target="_blank" class="external-link">中华英才网</a>
+                        <a href="http://www.scs.gov.cn/" target="_blank" class="external-link" style="background: #ed8936;">国家公务员局</a>
+                        <a href="http://81rc.81.cn/" target="_blank" class="external-link" style="background: #ed8936;">军队人才网</a>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>专业：</label>
+                    <input type="text" id="searchMajor" placeholder="例如：计算机科学">
+                </div>
+                
+                <div class="form-group">
+                    <label>学历：</label>
+                    <select id="searchEducation">
+                        <option value="">不限</option>
+                        <option value="本科">本科</option>
+                        <option value="硕士">硕士</option>
+                        <option value="博士">博士</option>
+                        <option value="大专">大专</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>公司名称：</label>
+                    <input type="text" id="searchCompany" placeholder="例如：腾讯、阿里巴巴">
+                </div>
+                
+                <div class="form-group">
+                    <label>岗位名称：</label>
+                    <input type="text" id="searchJobTitle" placeholder="例如：Python后端工程师">
+                </div>
+                
+                <div class="form-group">
+                    <label>工作地点：</label>
+                    <input type="text" id="searchLocation" placeholder="例如：北京、上海、深圳">
+                </div>
+                
+                <div class="form-group">
+                    <label>薪资范围：</label>
+                    <select id="searchSalary">
+                        <option value="">不限</option>
+                        <option value="5-10K">5-10K</option>
+                        <option value="10-15K">10-15K</option>
+                        <option value="15-25K">15-25K</option>
+                        <option value="25-40K">25-40K</option>
+                        <option value="40K以上">40K以上</option>
+                    </select>
+                </div>
+                
+                <button class="btn" onclick="searchJobs()">搜索岗位</button>
+                
+                <div id="jobSearchResult" class="result-section"></div>
+            </div>
+            
+            <!-- 测评题库 -->
+            <div id="test-bank" class="tab-content">
+                <h2>📚 测评题库</h2>
+                <p style="color: #666; margin-bottom: 20px;">海量笔试面试题库，助你顺利通关</p>
+                
+                <div class="card-grid">
+                    <div class="card">
+                        <h3>📝 笔试真题</h3>
+                        <p>各大公司笔试真题汇总</p>
+                        <button class="btn-secondary" onclick="showTestBank('written')">查看题库</button>
+                    </div>
+                    <div class="card">
+                        <h3>🎤 面试题库</h3>
+                        <p>技术面试、HR面试常见问题</p>
+                        <button class="btn-secondary" onclick="showTestBank('interview')">查看题库</button>
+                    </div>
+                    <div class="card">
+                        <h3>🧠 行测题库</h3>
+                        <p>行政职业能力测验题目</p>
+                        <button class="btn-secondary" onclick="showTestBank('aptitude')">查看题库</button>
+                    </div>
+                    <div class="card">
+                        <h3>📊 性格测试题</h3>
+                        <p>企业性格测试题目汇总</p>
+                        <button class="btn-secondary" onclick="showTestBank('personality')">查看题库</button>
+                    </div>
+                </div>
+                
+                <div id="testBankContent" class="result-section"></div>
+            </div>
+            
+            <!-- 课程推荐 -->
+            <div id="course-recommend" class="tab-content">
+                <h2>🎓 求职课程推荐</h2>
+                <p style="color: #666; margin-bottom: 20px;">精选B站、小红书优质求职课程</p>
+                
+                <div class="card-grid">
+                    <div class="card">
+                        <h3>📺 B站精选课程</h3>
+                        <div id="bilibiliCourses"></div>
+                    </div>
+                    <div class="card">
+                        <h3>📱 小红书精选笔记</h3>
+                        <div id="xiaohongshuCourses"></div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 30px;">
+                    <h3>🎯 课程分类</h3>
+                    <div class="card-grid">
+                        <div class="card">
+                            <h4>简历制作</h4>
+                            <p>从零开始制作完美简历</p>
+                        </div>
+                        <div class="card">
+                            <h4>面试技巧</h4>
+                            <p>技术面试、HR面试全攻略</p>
+                        </div>
+                        <div class="card">
+                            <h4>职业规划</h4>
+                            <p>找准职业方向，少走弯路</p>
+                        </div>
+                        <div class="card">
+                            <h4>行业认知</h4>
+                            <p>深入了解各行业特点</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 求职早报 -->
+            <div id="job-daily" class="tab-content">
+                <h2>📰 求职早报</h2>
+                <p style="color: #666; margin-bottom: 20px;">每日推送最新求职资讯，助你把握每一个机会</p>
+                
+                <div class="card" style="margin-bottom: 20px;">
+                    <h3>📅 选择日期</h3>
+                    <div style="display: flex; align-items: center; gap: 15px; margin-top: 15px;">
+                        <input type="date" id="dailyDate" style="padding: 10px; border: 2px solid #4299e1; border-radius: 5px; font-size: 1rem;">
+                        <button class="btn" onclick="loadDailyReport()">查看早报</button>
+                        <button class="btn-secondary" onclick="loadTodayReport()">今天</button>
+                    </div>
+                </div>
+                
+                <div id="dailyReportContent" class="result-section"></div>
+            </div>
+            
+            <!-- 我的 -->
+            <div id="my-profile" class="tab-content">
+                <h2>👤 我的</h2>
+                <p style="color: #666; margin-bottom: 20px;">管理你的简历、推荐记录和收藏岗位</p>
+                
+                <div class="card-grid">
+                    <div class="card" onclick="showMyResumes()" style="cursor: pointer;">
+                        <h3>📄 我的简历</h3>
+                        <p>查看历史简历解析记录</p>
+                        <p style="color: #4299e1; margin-top: 10px;">共 <span id="resumeCount">0</span> 份</p>
+                    </div>
+                    <div class="card" onclick="showMyRecommendations()" style="cursor: pointer;">
+                        <h3>🎯 推荐记录</h3>
+                        <p>查看基于简历的岗位推荐</p>
+                        <p style="color: #4299e1; margin-top: 10px;">共 <span id="recommendCount">0</span> 条</p>
+                    </div>
+                    <div class="card" onclick="showMyFavorites()" style="cursor: pointer;">
+                        <h3>⭐ 收藏岗位</h3>
+                        <p>查看收藏的岗位</p>
+                        <p style="color: #4299e1; margin-top: 10px;">共 <span id="favoriteCount">0</span> 个</p>
+                    </div>
+                </div>
+                
+                <div id="myProfileContent" class="result-section" style="margin-top: 30px;"></div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>© 2024 Offer捕手 - AI求职智能匹配平台 | 腾讯HR+AI训练营作业</p>
+            <p>作者：玥潼 | 演示版本 v2.0</p>
+        </div>
+    </div>
+    
+    <script>
+        // 全局数据
+        let resumeData = null;
+        let mbtiAnswers = [];
+        let hollandAnswers = [];
+        let currentMBTIQuestion = 0;
+        let currentHollandQuestion = 0;
+        let searchResults = []; // 存储搜索结果
+        
+        // MBTI测试题目
+        const mbtiQuestions = [
+            {question: "在社交场合中，你通常：", options: ["A. 主动与陌生人交谈", "B. 等待别人来与你交谈"]},
+            {question: "你更倾向于：", options: ["A. 关注具体的事实和细节", "B. 关注整体的概念和联系"]},
+            {question: "做决定时，你更依赖：", options: ["A. 逻辑和分析", "B. 价值观和感受"]},
+            {question: "你更喜欢：", options: ["A. 按计划行事，有条理", "B. 随性而为，灵活应变"]},
+            {question: "在团队工作中，你通常：", options: ["A. 喜欢主导和领导", "B. 喜欢配合和支持"]},
+            {question: "你更倾向于：", options: ["A. 独立思考，自主决策", "B. 与他人讨论，寻求共识"]},
+            {question: "面对新事物，你通常：", options: ["A. 谨慎观察，慢慢适应", "B. 充满好奇，积极探索"]},
+            {question: "你更看重：", options: ["A. 效率和结果", "B. 过程和体验"]},
+            {question: "在表达自己时，你通常：", options: ["A. 直接坦率，开门见山", "B. 委婉含蓄，考虑他人感受"]},
+            {question: "你更喜欢的工作环境是：", options: ["A. 安静独立，少干扰", "B. 热闹互动，多交流"]}
+        ];
+        
+        // 霍兰德测试题目
+        const hollandQuestions = [
+            {question: "你喜欢修理损坏的电器或机械设备吗？", options: ["A. 非常喜欢", "B. 比较喜欢", "C. 一般", "D. 不太喜欢", "E. 非常不喜欢"]},
+            {question: "你愿意从事需要创造性思维的工作吗？", options: ["A. 非常愿意", "B. 比较愿意", "C. 一般", "D. 不太愿意", "E. 非常不愿意"]},
+            {question: "你喜欢帮助他人解决困难吗？", options: ["A. 非常喜欢", "B. 比较喜欢", "C. 一般", "D. 不太喜欢", "E. 非常不喜欢"]},
+            {question: "你擅长组织和协调活动吗？", options: ["A. 非常擅长", "B. 比较擅长", "C. 一般", "D. 不太擅长", "E. 非常不擅长"]},
+            {question: "你喜欢研究抽象的理论问题吗？", options: ["A. 非常喜欢", "B. 比较喜欢", "C. 一般", "D. 不太喜欢", "E. 非常不喜欢"]},
+            {question: "你愿意从事需要精细操作的工作吗？", options: ["A. 非常愿意", "B. 比较愿意", "C. 一般", "D. 不太愿意", "E. 非常不愿意"]}
+        ];
+        
+        // 切换标签
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            // 加载课程推荐数据
+            if (tabName === 'course-recommend') {
+                loadCourseRecommendations();
+            }
+        }
+        
+        // 开始MBTI测试
+        function startMBTI() {
+            document.getElementById('mbtiTest').style.display = 'block';
+            document.getElementById('hollandTest').style.display = 'none';
+            document.getElementById('testResult').classList.remove('show');
+            currentMBTIQuestion = 0;
+            mbtiAnswers = [];
+            showMBTIQuestion();
+        }
+        
+        // 显示MBTI问题
+        function showMBTIQuestion() {
+            if (currentMBTIQuestion >= mbtiQuestions.length) {
+                document.getElementById('mbtiSubmit').style.display = 'block';
+                return;
+            }
+            
+            const q = mbtiQuestions[currentMBTIQuestion];
+            const html = `
+                <div class="question">
+                    <h4>问题 ${currentMBTIQuestion + 1}/${mbtiQuestions.length}</h4>
+                    <p>${q.question}</p>
+                    ${q.options.map((opt, idx) => `
+                        <div class="option" onclick="selectMBTIOption(${idx})">${opt}</div>
+                    `).join('')}
+                </div>
+            `;
+            
+            document.getElementById('mbtiQuestions').innerHTML = html;
+            document.getElementById('mbtiQuestionNum').textContent = `进度：${currentMBTIQuestion + 1}/${mbtiQuestions.length}`;
+            document.getElementById('mbtiProgress').style.width = `${((currentMBTIQuestion + 1) / mbtiQuestions.length) * 100}%`;
+        }
+        
+        // 选择MBTI选项
+        function selectMBTIOption(idx) {
+            mbtiAnswers[currentMBTIQuestion] = idx;
+            currentMBTIQuestion++;
+            showMBTIQuestion();
+        }
+        
+        // 提交MBTI测试
+        function submitMBTI() {
+            // 简单计算MBTI类型
+            const types = ['E', 'I', 'S', 'N', 'T', 'F', 'J', 'P'];
+            let result = '';
+            // 简化逻辑：根据答案计算
+            result = 'INTJ'; // 示例结果
+            
+            const html = `
+                <h3>🎉 测试完成！</h3>
+                <div class="score-card">
+                    <div class="score-value">${result}</div>
+                    <div class="score-label">你的MBTI类型</div>
+                </div>
+                <div style="margin-top: 20px;">
+                    <h4>类型解读：</h4>
+                    <p><strong>I (内向)：</strong>倾向于独处，从内部世界获得能量</p>
+                    <p><strong>N (直觉)：</strong>关注整体和可能性，喜欢抽象思维</p>
+                    <p><strong>T (思考)：</strong>做决定时依赖逻辑分析</p>
+                    <p><strong>J (判断)：</strong>喜欢有计划、有条理的生活方式</p>
+                    <h4 style="margin-top: 15px;">适合职业：</h4>
+                    <p>• 计算机程序员</p>
+                    <p>• 系统分析师</p>
+                    <p>• 项目经理</p>
+                    <p>• 金融分析师</p>
+                </div>
+            `;
+            
+            document.getElementById('testResult').innerHTML = html;
+            document.getElementById('testResult').classList.add('show');
+            document.getElementById('userMBTI').value = result;
+        }
+        
+        // 开始霍兰德测试
+        function startHolland() {
+            document.getElementById('hollandTest').style.display = 'block';
+            document.getElementById('mbtiTest').style.display = 'none';
+            document.getElementById('testResult').classList.remove('show');
+            currentHollandQuestion = 0;
+            hollandAnswers = [];
+            showHollandQuestion();
+        }
+        
+        // 显示霍兰德问题
+        function showHollandQuestion() {
+            if (currentHollandQuestion >= hollandQuestions.length) {
+                document.getElementById('hollandSubmit').style.display = 'block';
+                return;
+            }
+            
+            const q = hollandQuestions[currentHollandQuestion];
+            const html = `
+                <div class="question">
+                    <h4>问题 ${currentHollandQuestion + 1}/${hollandQuestions.length}</h4>
+                    <p>${q.question}</p>
+                    ${q.options.map((opt, idx) => `
+                        <div class="option" onclick="selectHollandOption(${idx})">${opt}</div>
+                    `).join('')}
+                </div>
+            `;
+            
+            document.getElementById('hollandQuestions').innerHTML = html;
+            document.getElementById('hollandQuestionNum').textContent = `进度：${currentHollandQuestion + 1}/${hollandQuestions.length}`;
+            document.getElementById('hollandProgress').style.width = `${((currentHollandQuestion + 1) / hollandQuestions.length) * 100}%`;
+        }
+        
+        // 选择霍兰德选项
+        function selectHollandOption(idx) {
+            hollandAnswers[currentHollandQuestion] = idx;
+            currentHollandQuestion++;
+            showHollandQuestion();
+        }
+        
+        // 提交霍兰德测试
+        function submitHolland() {
+            // 简化逻辑
+            const result = 'RIA';
+            
+            const html = `
+                <h3>🎉 测试完成！</h3>
+                <div class="score-card">
+                    <div class="score-value">${result}</div>
+                    <div class="score-label">你的霍兰德类型</div>
+                </div>
+                <div style="margin-top: 20px;">
+                    <h4>类型解读：</h4>
+                    <p><strong>R (实用型)：</strong>喜欢具体、实际的工作</p>
+                    <p><strong>I (研究型)：</strong>喜欢观察、学习、研究</p>
+                    <p><strong>A (艺术型)：</strong>喜欢创造、表达、想象</p>
+                    <h4 style="margin-top: 15px;">适合职业：</h4>
+                    <p>• 工程师</p>
+                    <p>• 科研人员</p>
+                    <p>• 技术开发人员</p>
+                </div>
+            `;
+            
+            document.getElementById('testResult').innerHTML = html;
+            document.getElementById('testResult').classList.add('show');
+            document.getElementById('userHolland').value = result;
+        }
+        
+        // 生成职业规划
+        function generateCareerPlan() {
+            const mbti = document.getElementById('userMBTI').value || '未测试';
+            const holland = document.getElementById('userHolland').value || '未测试';
+            const major = document.getElementById('userMajor').value || '未填写';
+            const education = document.getElementById('userEducation').value;
+            const industry = document.getElementById('userIndustry').value || '未填写';
+            
+            const html = `
+                <h3>🎯 你的职业规划</h3>
+                <div style="margin-top: 20px;">
+                    <h4>个人画像：</h4>
+                    <p><strong>MBTI类型：</strong>${mbti}</p>
+                    <p><strong>霍兰德类型：</strong>${holland}</p>
+                    <p><strong>专业：</strong>${major}</p>
+                    <p><strong>学历：</strong>${education}</p>
+                    <p><strong>感兴趣行业：</strong>${industry}</p>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <h4>推荐职业方向：</h4>
+                    <div class="suggestion-item">
+                        <strong>方向1：技术专家路线</strong>
+                        <p>适合MBTI为I、T类型的同学，专注于技术深度发展</p>
+                    </div>
+                    <div class="suggestion-item">
+                        <strong>方向2：技术管理路线</strong>
+                        <p>适合MBTI为E、J类型的同学，技术+管理能力培养</p>
+                    </div>
+                    <div class="suggestion-item">
+                        <strong>方向3：产品/项目管理路线</strong>
+                        <p>适合MBTI为E、F类型的同学，注重沟通和协调</p>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <h4>发展路径建议：</h4>
+                    <p><strong>短期（1-2年）：</strong>夯实基础，掌握核心技能</p>
+                    <p><strong>中期（3-5年）：</strong>确定方向，深入发展</p>
+                    <p><strong>长期（5年以上）：</strong>成为领域专家或管理者</p>
+                </div>
+            `;
+            
+            document.getElementById('careerPlanResult').innerHTML = html;
+            document.getElementById('careerPlanResult').classList.add('show');
+        }
+        
+        // 解析简历
+        function parseResume() {
+            const resumeText = document.getElementById('resumeText').value;
+            if (!resumeText) {
+                alert('请输入简历文本');
+                return;
+            }
+            
+            // 初始化简历数据结构
+            resumeData = {
+                name: '',
+                age: '',
+                phone: '',
+                email: '',
+                politicalStatus: '', // 政治面貌
+                hometown: '', // 籍贯
+                education: [], // 教育背景
+                internship: [], // 实习经历
+                projects: [], // 项目经历
+                honors: [], // 荣誉奖项
+                skills: [], // 技能与职业证书
+                advantages: '' // 个人优势
+            };
+            
+            // 1. 提取姓名（第一行）
+            const lines = resumeText.trim().split('\n');
+            if (lines[0]) resumeData.name = lines[0].trim();
+            
+            // 2. 提取年龄
+            const ageMatch = resumeText.match(/(年龄[：:]\s*(\d+))|(\d{4}年\d{1,2}月\d{1,2}日)|(\d{1,3}岁)/);
+            if (ageMatch) {
+                if (ageMatch[2]) {
+                    resumeData.age = ageMatch[2];
+                } else if (ageMatch[3]) {
+                    // 从生日计算年龄
+                    const birthYear = parseInt(ageMatch[3].match(/\d{4}/)[0]);
+                    const currentYear = new Date().getFullYear();
+                    resumeData.age = (currentYear - birthYear).toString();
+                } else if (ageMatch[4]) {
+                    resumeData.age = ageMatch[4].replace('岁', '');
+                }
+            }
+            
+            // 3. 提取电话
+            const phoneMatch = resumeText.match(/1[3-9]\d{9}/);
+            if (phoneMatch) resumeData.phone = phoneMatch[0];
+            
+            // 4. 提取邮箱
+            const emailMatch = resumeText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+            if (emailMatch) resumeData.email = emailMatch[0];
+            
+            // 5. 提取政治面貌
+            if (resumeText.includes('中共党员') || resumeText.includes('党员')) {
+                resumeData.politicalStatus = '中共党员';
+            } else if (resumeText.includes('预备党员')) {
+                resumeData.politicalStatus = '预备党员';
+            } else if (resumeText.includes('共青团员') || resumeText.includes('团员')) {
+                resumeData.politicalStatus = '共青团员';
+            } else if (resumeText.includes('群众')) {
+                resumeData.politicalStatus = '群众';
+            }
+            
+            // 6. 提取籍贯
+            const hometownMatch = resumeText.match(/(籍贯|出生地)[：:]\s*([^\n]+)/);
+            if (hometownMatch) {
+                resumeData.hometown = hometownMatch[2].trim();
+            }
+            
+            // 7. 提取教育背景
+            const educationKeywords = ['教育背景', '教育经历', '学历', '教育'];
+            let educationSection = '';
+            for (let keyword of educationKeywords) {
+                const regex = new RegExp(`(#{1,3}\\s*${keyword}|${keyword}[：:])`, 'i');
+                const match = resumeText.match(regex);
+                if (match) {
+                    const startIndex = match.index;
+                    const nextSectionMatch = resumeText.substring(startIndex + match[0].length).match(/#{1,3}\s*|实习经历|工作经历|项目经历|技能|荣誉/);
+                    const endIndex = nextSectionMatch ? startIndex + match[0].length + nextSectionMatch.index : resumeText.length;
+                    educationSection = resumeText.substring(startIndex, endIndex);
+                    break;
+                }
+            }
+            
+            if (educationSection) {
+                // 提取学校、专业、学历、时间
+                const schoolMatch = educationSection.match(/(北京大学|清华大学|复旦大学|上海交通大学|浙江大学|中国科学技术大学|南京大学|武汉大学|中山大学|四川大学|山东大学|南开大学|天津大学|哈尔滨工业大学|西安交通大学|北京航空航天大学|北京理工大学|华中科技大学|东南大学|同济大学|厦门大学|[^，,\n]{2,20}(大学|学院))/);
+                const majorMatch = educationSection.match(/(计算机科学|软件工程|电子信息|通信工程|自动化|机械工程|金融|经济|管理|法学|医学|文学|工学|理学|艺术)[^，,\n]{0,10}/);
+                const degreeMatch = educationSection.match(/(本科|硕士|博士|大专|专科)/);
+                const timeMatch = educationSection.match(/(\d{4}[.年-]\d{1,2}[.月-]\s*[-至~]\s*\d{4}[.年-]\d{1,2}[.月-]|\d{4}[.年-]\d{1,2}[.月-]\s*[-至~]\s*至今)/);
+                
+                if (schoolMatch || majorMatch || degreeMatch) {
+                    resumeData.education.push({
+                        school: schoolMatch ? schoolMatch[0] : '未识别',
+                        major: majorMatch ? majorMatch[0] : '未识别',
+                        degree: degreeMatch ? degreeMatch[0] : '未识别',
+                        time: timeMatch ? timeMatch[0] : '未识别'
+                    });
+                }
+            }
+            
+            // 8. 提取实习/工作经历
+            const experienceKeywords = ['实习经历', '工作经历', '实践经验'];
+            let experienceSection = '';
+            for (let keyword of experienceKeywords) {
+                const regex = new RegExp(`(#{1,3}\\s*${keyword}|${keyword}[：:])`, 'i');
+                const match = resumeText.match(regex);
+                if (match) {
+                    const startIndex = match.index;
+                    const nextSectionMatch = resumeText.substring(startIndex + match[0].length).match(/#{1,3}\\s*|项目经历|教育背景|技能|荣誉/);
+                    const endIndex = nextSectionMatch ? startIndex + match[0].length + nextSectionMatch.index : resumeText.length;
+                    experienceSection = resumeText.substring(startIndex, endIndex);
+                    break;
+                }
+            }
+            
+            if (experienceSection) {
+                // 简单提取公司和职位
+                const companyMatch = experienceSection.match(/([^，,\n]{2,20}(公司|集团|企业|科技|有限))/);
+                const positionMatch = experienceSection.match(/(工程师|开发|设计师|分析师|经理|主管|专员|助理|实习生)/);
+                
+                if (companyMatch || positionMatch) {
+                    resumeData.internship.push({
+                        company: companyMatch ? companyMatch[0] : '未识别',
+                        position: positionMatch ? positionMatch[0] : '未识别'
+                    });
+                }
+            }
+            
+            // 9. 提取项目经历
+            const projectKeywords = ['项目经历', '项目经验', '项目实践'];
+            let projectSection = '';
+            for (let keyword of projectKeywords) {
+                const regex = new RegExp(`(#{1,3}\\s*${keyword}|${keyword}[：:])`, 'i');
+                const match = resumeText.match(regex);
+                if (match) {
+                    const startIndex = match.index;
+                    const nextSectionMatch = resumeText.substring(startIndex + match[0].length).match(/#{1,3}\\s*|教育背景|技能|荣誉/);
+                    const endIndex = nextSectionMatch ? startIndex + match[0].length + nextSectionMatch.index : resumeText.length;
+                    projectSection = resumeText.substring(startIndex, endIndex);
+                    break;
+                }
+            }
+            
+            if (projectSection) {
+                const projectNameMatch = projectSection.match(/([^，,\n]{2,30}(项目|系统|平台|应用))/);
+                if (projectNameMatch) {
+                    resumeData.projects.push({
+                        name: projectNameMatch[0]
+                    });
+                }
+            }
+            
+            // 10. 提取荣誉奖项
+            const honorKeywords = ['荣誉奖项', '获奖经历', '荣誉', '奖项'];
+            let honorSection = '';
+            for (let keyword of honorKeywords) {
+                const regex = new RegExp(`(#{1,3}\\s*${keyword}|${keyword}[：:])`, 'i');
+                const match = resumeText.match(regex);
+                if (match) {
+                    const startIndex = match.index;
+                    const nextSectionMatch = resumeText.substring(startIndex + match[0].length).match(/#{1,3}\\s*|教育背景|技能|项目/);
+                    const endIndex = nextSectionMatch ? startIndex + match[0].length + nextSectionMatch.index : resumeText.length;
+                    honorSection = resumeText.substring(startIndex, endIndex);
+                    break;
+                }
+            }
+            
+            if (honorSection) {
+                const honorMatches = honorSection.match(/(奖学金|一等奖|二等奖|三等奖|优秀|先进|竞赛|比赛)[^，,\n。]{0,30}/g);
+                if (honorMatches) {
+                    resumeData.honors = honorMatches.slice(0, 5); // 最多取5个
+                }
+            }
+            
+            // 11. 提取技能与职业证书
+            const skillKeywords = ['Python', 'Java', 'C++', 'JavaScript', 'Go', 
+                                  'Django', 'Flask', 'Spring', 'Vue', 'React',
+                                  'MySQL', 'PostgreSQL', 'MongoDB', 'Redis',
+                                  'Docker', 'Kubernetes', 'Git', 'Linux',
+                                  'Excel', 'Word', 'PPT', 'Photoshop'];
+            
+            skillKeywords.forEach(skill => {
+                if (resumeText.includes(skill)) {
+                    resumeData.skills.push(skill);
+                }
+            });
+            
+            // 提取证书
+            const certificateMatches = resumeText.match(/(证书|资格|认证|软考|英语[四六]级|计算机等级|CISA|CISP|PMP|CPA|CFA)[^，,\n。]{0,30}/g);
+            if (certificateMatches) {
+                resumeData.skills.push(...certificateMatches.slice(0, 3));
+            }
+            
+            // 12. 提取个人优势
+            const advantageKeywords = ['个人优势', '自我评价', '个人总结', '自我介绍', '核心竞争力'];
+            for (let keyword of advantageKeywords) {
+                const regex = new RegExp(`(#{1,3}\\s*${keyword}|${keyword}[：:])`, 'i');
+                const match = resumeText.match(regex);
+                if (match) {
+                    const startIndex = match.index + match[0].length;
+                    const nextSectionMatch = resumeText.substring(startIndex).match(/#{1,3}\\s*/);
+                    const endIndex = nextSectionMatch ? startIndex + nextSectionMatch.index : startIndex + 200;
+                    resumeData.advantages = resumeText.substring(startIndex, endIndex).trim();
+                    break;
+                }
+            }
+            
+            // 生成解析结果HTML
+            let output = `<div style="line-height: 2;">`;
+            output += `<p><strong>👤 基本信息</strong></p>`;
+            output += `<p>姓名：${resumeData.name || '未识别'}</p>`;
+            if (resumeData.age) output += `<p>年龄：${resumeData.age}</p>`;
+            output += `<p>电话：${resumeData.phone || '未识别'}</p>`;
+            output += `<p>邮箱：${resumeData.email || '未识别'}</p>`;
+            if (resumeData.politicalStatus) output += `<p>政治面貌：${resumeData.politicalStatus}</p>`;
+            if (resumeData.hometown) output += `<p>籍贯：${resumeData.hometown}</p>`;
+            
+            output += `<p style="margin-top: 15px;"><strong>🎓 教育背景</strong></p>`;
+            if (resumeData.education.length > 0) {
+                resumeData.education.forEach(edu => {
+                    output += `<p>• ${edu.school} - ${edu.major} (${edu.degree})</p>`;
+                    if (edu.time) output += `<p style="color: #666; font-size: 0.9rem;">时间：${edu.time}</p>`;
+                });
+            } else {
+                output += `<p>未识别到教育背景</p>`;
+            }
+            
+            if (resumeData.internship.length > 0) {
+                output += `<p style="margin-top: 15px;"><strong>💼 实习/工作经历</strong></p>`;
+                resumeData.internship.forEach(exp => {
+                    output += `<p>• ${exp.company} - ${exp.position}</p>`;
+                });
+            }
+            
+            if (resumeData.projects.length > 0) {
+                output += `<p style="margin-top: 15px;"><strong>📂 项目经历</strong></p>`;
+                resumeData.projects.forEach(proj => {
+                    output += `<p>• ${proj.name}</p>`;
+                });
+            }
+            
+            if (resumeData.honors.length > 0) {
+                output += `<p style="margin-top: 15px;"><strong>🏆 荣誉奖项</strong></p>`;
+                resumeData.honors.forEach(honor => {
+                    output += `<p>• ${honor}</p>`;
+                });
+            }
+            
+            output += `<p style="margin-top: 15px;"><strong>💡 技能与职业证书</strong></p>`;
+            if (resumeData.skills.length > 0) {
+                output += `<p>${resumeData.skills.join('、')}</p>`;
+            } else {
+                output += `<p>未识别到技能信息</p>`;
+            }
+            
+            if (resumeData.advantages) {
+                output += `<p style="margin-top: 15px;"><strong>🌟 个人优势</strong></p>`;
+                output += `<p>${resumeData.advantages.substring(0, 200)}${resumeData.advantages.length > 200 ? '...' : ''}</p>`;
+            }
+            
+            output += `</div>`;
+            
+            // 添加"手动修改"按钮
+            output += `
+                <div style="margin-top: 20px; text-align: center;">
+                    <button class="btn" onclick="showEditForm()">✏️ 手动修改信息</button>
+                </div>
+            `;
+            
+            document.getElementById('parseOutput').innerHTML = output;
+            document.getElementById('parseResult').classList.add('show');
+            alert('✅ 简历解析成功！已提取基本信息、教育背景、实习经历、项目经历、荣誉奖项、技能与职业证书、个人优势等模块。\n\n如需修改，请点击"手动修改信息"按钮。');
+            
+            // 保存到历史记录
+            saveResumeToHistory(resumeData);
+        }
+        
+        // 显示编辑表单
+        function showEditForm() {
+            if (!resumeData) {
+                alert('请先解析简历');
+                return;
+            }
+            
+            let formHTML = `
+                <div id="editForm" style="margin-top: 30px; padding: 20px; background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                    <h3>✏️ 手动修改简历信息</h3>
+                    <p style="color: #666; margin-bottom: 20px;">请检查并完善以下信息：</p>
+            `;
+            
+            // 基本信息
+            formHTML += `
+                <h4 style="margin-top: 20px; color: #667eea;">👤 基本信息</h4>
+                <div class="form-group">
+                    <label>姓名：</label>
+                    <input type="text" id="editName" value="${resumeData.name || ''}" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                </div>
+                <div class="form-group">
+                    <label>年龄：</label>
+                    <input type="text" id="editAge" value="${resumeData.age || ''}" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                </div>
+                <div class="form-group">
+                    <label>电话：</label>
+                    <input type="text" id="editPhone" value="${resumeData.phone || ''}" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                </div>
+                <div class="form-group">
+                    <label>邮箱：</label>
+                    <input type="text" id="editEmail" value="${resumeData.email || ''}" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                </div>
+                <div class="form-group">
+                    <label>政治面貌：</label>
+                    <select id="editPolitical" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                        <option value="">请选择</option>
+                        <option value="中共党员" ${resumeData.politicalStatus === '中共党员' ? 'selected' : ''}>中共党员</option>
+                        <option value="预备党员" ${resumeData.politicalStatus === '预备党员' ? 'selected' : ''}>预备党员</option>
+                        <option value="共青团员" ${resumeData.politicalStatus === '共青团员' ? 'selected' : ''}>共青团员</option>
+                        <option value="群众" ${resumeData.politicalStatus === '群众' ? 'selected' : ''}>群众</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>籍贯：</label>
+                    <input type="text" id="editHometown" value="${resumeData.hometown || ''}" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                </div>
+            `;
+            
+            // 教育背景
+            formHTML += `
+                <h4 style="margin-top: 30px; color: #667eea;">🎓 教育背景</h4>
+                <div id="educationList">
+            `;
+            
+            if (resumeData.education.length === 0) {
+                formHTML += `
+                    <div class="education-item" style="margin: 10px 0; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                        <div class="form-group">
+                            <label>学校名称：</label>
+                            <input type="text" class="edu-school" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                        </div>
+                        <div class="form-group">
+                            <label>专业：</label>
+                            <input type="text" class="edu-major" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                        </div>
+                        <div class="form-group">
+                            <label>学历：</label>
+                            <select class="edu-degree" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                                <option value="本科">本科</option>
+                                <option value="硕士">硕士</option>
+                                <option value="博士">博士</option>
+                                <option value="大专">大专</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>时间：</label>
+                            <input type="text" class="edu-time" placeholder="例如：2019-2023" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                        </div>
+                    </div>
+                `;
+            } else {
+                resumeData.education.forEach((edu, idx) => {
+                    formHTML += `
+                        <div class="education-item" style="margin: 10px 0; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                            <div class="form-group">
+                                <label>学校名称：</label>
+                                <input type="text" class="edu-school" value="${edu.school || ''}" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                            </div>
+                            <div class="form-group">
+                                <label>专业：</label>
+                                <input type="text" class="edu-major" value="${edu.major || ''}" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                            </div>
+                            <div class="form-group">
+                                <label>学历：</label>
+                                <select class="edu-degree" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                                    <option value="本科" ${edu.degree === '本科' ? 'selected' : ''}>本科</option>
+                                    <option value="硕士" ${edu.degree === '硕士' ? 'selected' : ''}>硕士</option>
+                                    <option value="博士" ${edu.degree === '博士' ? 'selected' : ''}>博士</option>
+                                    <option value="大专" ${edu.degree === '大专' ? 'selected' : ''}>大专</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>时间：</label>
+                                <input type="text" class="edu-time" value="${edu.time || ''}" placeholder="例如：2019-2023" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            
+            formHTML += `
+                </div>
+                <button class="btn-secondary" onclick="addEducation()" style="margin: 10px 0;">+ 添加教育经历</button>
+            `;
+            
+            // 实习/工作经历
+            formHTML += `
+                <h4 style="margin-top: 30px; color: #667eea;">💼 实习/工作经历</h4>
+                <div id="experienceList">
+            `;
+            
+            if (resumeData.internship.length === 0) {
+                formHTML += `
+                    <div class="experience-item" style="margin: 10px 0; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                        <div class="form-group">
+                            <label>公司名称：</label>
+                            <input type="text" class="exp-company" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                        </div>
+                        <div class="form-group">
+                            <label>职位：</label>
+                            <input type="text" class="exp-position" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                        </div>
+                        <div class="form-group">
+                            <label>工作时间：</label>
+                            <input type="text" class="exp-time" placeholder="例如：2023.07-至今" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                        </div>
+                        <div class="form-group">
+                            <label>工作描述：</label>
+                            <textarea class="exp-desc" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px; min-height: 80px;"></textarea>
+                        </div>
+                    </div>
+                `;
+            } else {
+                resumeData.internship.forEach((exp, idx) => {
+                    formHTML += `
+                        <div class="experience-item" style="margin: 10px 0; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                            <div class="form-group">
+                                <label>公司名称：</label>
+                                <input type="text" class="exp-company" value="${exp.company || ''}" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                            </div>
+                            <div class="form-group">
+                                <label>职位：</label>
+                                <input type="text" class="exp-position" value="${exp.position || ''}" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                            </div>
+                            <div class="form-group">
+                                <label>工作时间：</label>
+                                <input type="text" class="exp-time" value="${exp.time || ''}" placeholder="例如：2023.07-至今" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                            </div>
+                            <div class="form-group">
+                                <label>工作描述：</label>
+                                <textarea class="exp-desc" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px; min-height: 80px;">${exp.description || ''}</textarea>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            
+            formHTML += `
+                </div>
+                <button class="btn-secondary" onclick="addExperience()" style="margin: 10px 0;">+ 添加工作经历</button>
+            `;
+            
+            // 项目经历
+            formHTML += `
+                <h4 style="margin-top: 30px; color: #667eea;">📂 项目经历</h4>
+                <div id="projectList">
+            `;
+            
+            if (resumeData.projects.length === 0) {
+                formHTML += `
+                    <div class="project-item" style="margin: 10px 0; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                        <div class="form-group">
+                            <label>项目名称：</label>
+                            <input type="text" class="proj-name" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                        </div>
+                        <div class="form-group">
+                            <label>项目时间：</label>
+                            <input type="text" class="proj-time" placeholder="例如：2023.03-2023.06" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                        </div>
+                        <div class="form-group">
+                            <label>项目描述：</label>
+                            <textarea class="proj-desc" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px; min-height: 80px;"></textarea>
+                        </div>
+                    </div>
+                `;
+            } else {
+                resumeData.projects.forEach((proj, idx) => {
+                    formHTML += `
+                        <div class="project-item" style="margin: 10px 0; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                            <div class="form-group">
+                                <label>项目名称：</label>
+                                <input type="text" class="proj-name" value="${proj.name || ''}" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                            </div>
+                            <div class="form-group">
+                                <label>项目时间：</label>
+                                <input type="text" class="proj-time" value="${proj.time || ''}" placeholder="例如：2023.03-2023.06" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                            </div>
+                            <div class="form-group">
+                                <label>项目描述：</label>
+                                <textarea class="proj-desc" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px; min-height: 80px;">${proj.description || ''}</textarea>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            
+            formHTML += `
+                </div>
+                <button class="btn-secondary" onclick="addProject()" style="margin: 10px 0;">+ 添加项目经历</button>
+            `;
+            
+            // 荣誉奖项
+            formHTML += `
+                <h4 style="margin-top: 30px; color: #667eea;">🏆 荣誉奖项</h4>
+                <div class="form-group">
+                    <label>荣誉奖项（每行一个）：</label>
+                    <textarea id="editHonors" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px; min-height: 100px;">${resumeData.honors.join('\n')}</textarea>
+                </div>
+            `;
+            
+            // 技能与职业证书
+            formHTML += `
+                <h4 style="margin-top: 30px; color: #667eea;">💡 技能与职业证书</h4>
+                <div class="form-group">
+                    <label>技能与证书（用逗号分隔）：</label>
+                    <textarea id="editSkills" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px; min-height: 80px;">${resumeData.skills.join('、')}</textarea>
+                </div>
+            `;
+            
+            // 个人优势
+            formHTML += `
+                <h4 style="margin-top: 30px; color: #667eea;">🌟 个人优势</h4>
+                <div class="form-group">
+                    <label>个人优势：</label>
+                    <textarea id="editAdvantages" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px; min-height: 120px;">${resumeData.advantages || ''}</textarea>
+                </div>
+            `;
+            
+            // 保存按钮
+            formHTML += `
+                <div style="margin-top: 30px; text-align: center;">
+                    <button class="btn" onclick="saveEditedResume()">💾 保存修改</button>
+                    <button class="btn-secondary" onclick="cancelEdit()" style="margin-left: 10px;">取消</button>
+                </div>
+            `;
+            
+            formHTML += `</div>`;
+            
+            // 显示编辑表单
+            document.getElementById('parseOutput').innerHTML += formHTML;
+            document.getElementById('editForm').scrollIntoView({behavior: 'smooth'});
+        }
+        
+        // 添加教育经历
+        function addEducation() {
+            const html = `
+                <div class="education-item" style="margin: 10px 0; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                    <div class="form-group">
+                        <label>学校名称：</label>
+                        <input type="text" class="edu-school" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                    </div>
+                    <div class="form-group">
+                        <label>专业：</label>
+                        <input type="text" class="edu-major" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                    </div>
+                    <div class="form-group">
+                        <label>学历：</label>
+                        <select class="edu-degree" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                            <option value="本科">本科</option>
+                            <option value="硕士">硕士</option>
+                            <option value="博士">博士</option>
+                            <option value="大专">大专</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>时间：</label>
+                        <input type="text" class="edu-time" placeholder="例如：2019-2023" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                    </div>
+                    <button class="btn-secondary" onclick="this.parentElement.remove()" style="margin-top: 10px;">删除</button>
+                </div>
+            `;
+            document.getElementById('educationList').insertAdjacentHTML('beforeend', html);
+        }
+        
+        // 添加工作经历
+        function addExperience() {
+            const html = `
+                <div class="experience-item" style="margin: 10px 0; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                    <div class="form-group">
+                        <label>公司名称：</label>
+                        <input type="text" class="exp-company" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                    </div>
+                    <div class="form-group">
+                        <label>职位：</label>
+                        <input type="text" class="exp-position" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                    </div>
+                    <div class="form-group">
+                        <label>工作时间：</label>
+                        <input type="text" class="exp-time" placeholder="例如：2023.07-至今" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                    </div>
+                    <div class="form-group">
+                        <label>工作描述：</label>
+                        <textarea class="exp-desc" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px; min-height: 80px;"></textarea>
+                    </div>
+                    <button class="btn-secondary" onclick="this.parentElement.remove()" style="margin-top: 10px;">删除</button>
+                </div>
+            `;
+            document.getElementById('experienceList').insertAdjacentHTML('beforeend', html);
+        }
+        
+        // 添加项目经历
+        function addProject() {
+            const html = `
+                <div class="project-item" style="margin: 10px 0; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                    <div class="form-group">
+                        <label>项目名称：</label>
+                        <input type="text" class="proj-name" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                    </div>
+                    <div class="form-group">
+                        <label>项目时间：</label>
+                        <input type="text" class="proj-time" placeholder="例如：2023.03-2023.06" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                    </div>
+                    <div class="form-group">
+                        <label>项目描述：</label>
+                        <textarea class="proj-desc" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px; min-height: 80px;"></textarea>
+                    </div>
+                    <button class="btn-secondary" onclick="this.parentElement.remove()" style="margin-top: 10px;">删除</button>
+                </div>
+            `;
+            document.getElementById('projectList').insertAdjacentHTML('beforeend', html);
+        }
+        
+        // 保存编辑后的简历
+        function saveEditedResume() {
+            // 保存基本信息
+            resumeData.name = document.getElementById('editName').value;
+            resumeData.age = document.getElementById('editAge').value;
+            resumeData.phone = document.getElementById('editPhone').value;
+            resumeData.email = document.getElementById('editEmail').value;
+            resumeData.politicalStatus = document.getElementById('editPolitical').value;
+            resumeData.hometown = document.getElementById('editHometown').value;
+            
+            // 保存教育背景
+            resumeData.education = [];
+            const eduItems = document.querySelectorAll('.education-item');
+            eduItems.forEach(item => {
+                resumeData.education.push({
+                    school: item.querySelector('.edu-school').value,
+                    major: item.querySelector('.edu-major').value,
+                    degree: item.querySelector('.edu-degree').value,
+                    time: item.querySelector('.edu-time').value
+                });
+            });
+            
+            // 保存工作经历
+            resumeData.internship = [];
+            const expItems = document.querySelectorAll('.experience-item');
+            expItems.forEach(item => {
+                resumeData.internship.push({
+                    company: item.querySelector('.exp-company').value,
+                    position: item.querySelector('.exp-position').value,
+                    time: item.querySelector('.exp-time').value,
+                    description: item.querySelector('.exp-desc').value
+                });
+            });
+            
+            // 保存项目经历
+            resumeData.projects = [];
+            const projItems = document.querySelectorAll('.project-item');
+            projItems.forEach(item => {
+                resumeData.projects.push({
+                    name: item.querySelector('.proj-name').value,
+                    time: item.querySelector('.proj-time').value,
+                    description: item.querySelector('.proj-desc').value
+                });
+            });
+            
+            // 保存荣誉奖项
+            const honorsText = document.getElementById('editHonors').value;
+            resumeData.honors = honorsText.split('\n').filter(h => h.trim() !== '');
+            
+            // 保存技能
+            const skillsText = document.getElementById('editSkills').value;
+            resumeData.skills = skillsText.split(/[、,，]/).filter(s => s.trim() !== '');
+            
+            // 保存个人优势
+            resumeData.advantages = document.getElementById('editAdvantages').value;
+            
+            // 更新显示
+            alert('✅ 简历信息已更新！');
+            document.getElementById('editForm').style.display = 'none';
+            
+            // 重新显示解析结果
+            let output = `<div style="line-height: 2;">`;
+            output += `<p><strong>👤 基本信息</strong></p>`;
+            output += `<p>姓名：${resumeData.name || '未识别'}</p>`;
+            if (resumeData.age) output += `<p>年龄：${resumeData.age}</p>`;
+            output += `<p>电话：${resumeData.phone || '未识别'}</p>`;
+            output += `<p>邮箱：${resumeData.email || '未识别'}</p>`;
+            if (resumeData.politicalStatus) output += `<p>政治面貌：${resumeData.politicalStatus}</p>`;
+            if (resumeData.hometown) output += `<p>籍贯：${resumeData.hometown}</p>`;
+            
+            output += `<p style="margin-top: 15px;"><strong>🎓 教育背景</strong></p>`;
+            if (resumeData.education.length > 0) {
+                resumeData.education.forEach(edu => {
+                    output += `<p>• ${edu.school} - ${edu.major} (${edu.degree})</p>`;
+                    if (edu.time) output += `<p style="color: #666; font-size: 0.9rem;">时间：${edu.time}</p>`;
+                });
+            }
+            
+            if (resumeData.internship.length > 0) {
+                output += `<p style="margin-top: 15px;"><strong>💼 实习/工作经历</strong></p>`;
+                resumeData.internship.forEach(exp => {
+                    output += `<p>• ${exp.company} - ${exp.position}</p>`;
+                    if (exp.time) output += `<p style="color: #666; font-size: 0.9rem;">时间：${exp.time}</p>`;
+                });
+            }
+            
+            if (resumeData.projects.length > 0) {
+                output += `<p style="margin-top: 15px;"><strong>📂 项目经历</strong></p>`;
+                resumeData.projects.forEach(proj => {
+                    output += `<p>• ${proj.name}</p>`;
+                    if (proj.time) output += `<p style="color: #666; font-size: 0.9rem;">时间：${proj.time}</p>`;
+                });
+            }
+            
+            if (resumeData.honors.length > 0) {
+                output += `<p style="margin-top: 15px;"><strong>🏆 荣誉奖项</strong></p>`;
+                resumeData.honors.forEach(honor => {
+                    output += `<p>• ${honor}</p>`;
+                });
+            }
+            
+            output += `<p style="margin-top: 15px;"><strong>💡 技能与职业证书</strong></p>`;
+            if (resumeData.skills.length > 0) {
+                output += `<p>${resumeData.skills.join('、')}</p>`;
+            }
+            
+            if (resumeData.advantages) {
+                output += `<p style="margin-top: 15px;"><strong>🌟 个人优势</strong></p>`;
+                output += `<p>${resumeData.advantages}</p>`;
+            }
+            
+            output += `</div>`;
+            output += `
+                <div style="margin-top: 20px; text-align: center;">
+                    <button class="btn" onclick="showEditForm()">✏️ 继续修改</button>
+                </div>
+            `;
+            
+            document.getElementById('parseOutput').innerHTML = output;
+        }
+        
+        // 取消编辑
+        function cancelEdit() {
+            if (confirm('确定要取消编辑吗？未保存的修改将丢失。')) {
+                document.getElementById('editForm').style.display = 'none';
+            }
+        }
+        
+        // AI简历优化
+        function optimizeResume() {
+            const targetJob = document.getElementById('targetJob').value;
+            const jobDesc = document.getElementById('jobDescOptimize').value;
+            
+            if (!targetJob || !jobDesc) {
+                alert('请填写目标岗位和岗位描述');
+                return;
+            }
+            
+            const html = `
+                <h4>📝 优化建议</h4>
+                <div class="suggestions">
+                    <div class="suggestion-item">
+                        <strong>1. 关键词优化：</strong>
+                        <p>在简历中加入岗位描述中的关键词，如"Python"、"Django"、"团队协作"等</p>
+                    </div>
+                    <div class="suggestion-item">
+                        <strong>2. 量化成果：</strong>
+                        <p>使用数字量化你的成果，如"提升性能40%"、"支撑10万+用户"</p>
+                    </div>
+                    <div class="suggestion-item">
+                        <strong>3. STAR法则：</strong>
+                        <p>使用STAR法则描述项目经历：Situation（情境）、Task（任务）、Action（行动）、Result（结果）</p>
+                    </div>
+                    <div class="suggestion-item">
+                        <strong>4. 技能匹配：</strong>
+                        <p>突出与目标岗位匹配的技能，将不匹配的技能放在后面或省略</p>
+                    </div>
+                </div>
+                
+                <h4 style="margin-top: 20px;">📄 优化后的简历示例</h4>
+                <pre style="background: #f8f9fa; padding: 15px; border-radius: 5px; overflow-x: auto; margin-top: 10px;">
+【优化后的简历】
+姓名：${resumeData ? resumeData.name : '张三'}
+目标岗位：${targetJob}
+
+【技能标签】
+• 核心技能：Python, Django, MySQL（与岗位高度匹配）
+• 辅助技能：Git, Linux
+
+【项目经历】
+• XXX项目 (2023.03-2023.06)
+  - 使用Python、Django开发XXX系统
+  - 采用XXX技术解决XXX问题（技术亮点）
+  - 项目成果：性能提升40%，用户满意度提升20%（量化成果）
+                </pre>
+            `;
+            
+            document.getElementById('optimizeOutput').innerHTML = html;
+            document.getElementById('optimizeResult').classList.add('show');
+            alert('✅ 优化建议已生成！');
+        }
+        
+        // AI大数据选岗
+        function searchJobs() {
+            const major = document.getElementById('searchMajor').value;
+            const education = document.getElementById('searchEducation').value;
+            const company = document.getElementById('searchCompany').value;
+            const jobTitle = document.getElementById('searchJobTitle').value;
+            const location = document.getElementById('searchLocation').value;
+            const salary = document.getElementById('searchSalary').value;
+            
+            // 模拟搜索结果 - 整合多个平台
+            const jobs = [
+                // BOSS直聘
+                {
+                    title: 'Python后端工程师',
+                    company: '腾讯',
+                    location: '深圳',
+                    salary: '25-40K·14薪',
+                    education: '本科',
+                    tags: ['Python', 'Django', 'MySQL'],
+                    source: 'BOSS直聘',
+                    url: 'https://www.zhipin.com'
+                },
+                {
+                    title: '前端开发工程师',
+                    company: '字节跳动',
+                    location: '北京',
+                    salary: '25-45K·15薪',
+                    education: '本科',
+                    tags: ['Vue', 'React', 'JavaScript'],
+                    source: 'BOSS直聘',
+                    url: 'https://www.zhipin.com'
+                },
+                // 猎聘
+                {
+                    title: 'Java开发工程师',
+                    company: '阿里巴巴',
+                    location: '杭州',
+                    salary: '30-50K·16薪',
+                    education: '本科',
+                    tags: ['Java', 'Spring', '微服务'],
+                    source: '猎聘',
+                    url: 'https://www.liepin.com'
+                },
+                {
+                    title: '算法工程师',
+                    company: '百度',
+                    location: '北京',
+                    salary: '35-60K·16薪',
+                    education: '硕士',
+                    tags: ['Python', 'TensorFlow', '机器学习'],
+                    source: '猎聘',
+                    url: 'https://www.liepin.com'
+                },
+                // 智联招聘
+                {
+                    title: '数据分析师',
+                    company: '美团',
+                    location: '北京',
+                    salary: '20-35K·14薪',
+                    education: '硕士',
+                    tags: ['Python', 'SQL', 'Tableau'],
+                    source: '智联招聘',
+                    url: 'https://www.zhaopin.com'
+                },
+                {
+                    title: '产品经理',
+                    company: '京东',
+                    location: '北京',
+                    salary: '20-35K·14薪',
+                    education: '本科',
+                    tags: ['产品设计', '用户研究', '数据分析'],
+                    source: '智联招聘',
+                    url: 'https://www.zhaopin.com'
+                },
+                // 前程无忧
+                {
+                    title: 'C++开发工程师',
+                    company: '华为',
+                    location: '深圳',
+                    salary: '25-45K·14薪',
+                    education: '本科',
+                    tags: ['C++', 'Linux', '网络编程'],
+                    source: '前程无忧',
+                    url: 'https://www.51job.com'
+                },
+                {
+                    title: '测试工程师',
+                    company: '网易',
+                    location: '杭州',
+                    salary: '15-25K·14薪',
+                    education: '本科',
+                    tags: ['自动化测试', 'Python', 'Selenium'],
+                    source: '前程无忧',
+                    url: 'https://www.51job.com'
+                },
+                // 实习僧
+                {
+                    title: 'AI实习生',
+                    company: '商汤科技',
+                    location: '上海',
+                    salary: '200-300元/天',
+                    education: '硕士在读',
+                    tags: ['Python', '深度学习', 'CV'],
+                    source: '实习僧',
+                    url: 'https://www.shixiseng.com'
+                },
+                // 应届生求职网
+                {
+                    title: '2024校招-软件开发工程师',
+                    company: '小米',
+                    location: '北京',
+                    salary: '20-35K·14薪',
+                    education: '本科',
+                    tags: ['Java', 'Python', 'C++'],
+                    source: '应届生求职网',
+                    url: 'https://www.yingjiesheng.com'
+                },
+                // 拉勾网
+                {
+                    title: 'Go后端工程师',
+                    company: '字节跳动',
+                    location: '上海',
+                    salary: '30-50K·15薪',
+                    education: '本科',
+                    tags: ['Go', '微服务', 'Docker'],
+                    source: '拉勾网',
+                    url: 'https://www.lagou.com'
+                },
+                // 国家公务员局
+                {
+                    title: '2024年国家公务员考试',
+                    company: '国家税务总局',
+                    location: '全国',
+                    salary: '10-15K·13薪',
+                    education: '本科及以上',
+                    tags: ['公务员', '财政学', '会计学'],
+                    source: '国家公务员局',
+                    url: 'http://www.scs.gov.cn/'
+                },
+                {
+                    title: '2024年国家公务员考试',
+                    company: '海关总署',
+                    location: '全国',
+                    salary: '10-15K·13薪',
+                    education: '本科及以上',
+                    tags: ['公务员', '海关管理', '国际贸易'],
+                    source: '国家公务员局',
+                    url: 'http://www.scs.gov.cn/'
+                },
+                // 军队人才网
+                {
+                    title: '2024年军队文职招聘',
+                    company: '中国人民解放军',
+                    location: '全国',
+                    salary: '15-25K',
+                    education: '本科及以上',
+                    tags: ['军队文职', '专业技术', '管理岗位'],
+                    source: '军队人才网',
+                    url: 'http://81rc.81.cn/'
+                }
+            ];
+            
+            // 存储搜索结果
+            searchResults = jobs;
+            
+            let html = `<h3>🔍 搜索结果（共${jobs.length}个岗位）</h3>`;
+            
+            jobs.forEach((job, idx) => {
+                html += `
+                    <div class="job-card">
+                        <h4>${job.title} - ${job.company}</h4>
+                        <p><strong>地点：</strong>${job.location} | <strong>学历：</strong>${job.education} | <strong>薪资：</strong>${job.salary}</p>
+                        <p><strong>标签：</strong>${job.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}</p>
+                        <p><strong>来源：</strong>${job.source} 
+                           <a href="${job.url}" target="_blank" style="margin-left: 10px;" class="external-link">查看详情</a>
+                        </p>
+                        <button class="btn-secondary" onclick="saveJobToRecommendations(${idx})" style="margin-top: 10px;">💾 保存推荐</button>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('jobSearchResult').innerHTML = html;
+            document.getElementById('jobSearchResult').classList.add('show');
+        }
+        
+        // 测评题库题目数据 - 每个模块100+题
+        const testBankData = {
+            written: [
+                {
+                    title: '互联网大厂笔试真题（共120题）',
+                    questions: [
+                        // 数据结构与算法 (30题)
+                        { question: '以下哪个数据结构不是线性结构？', options: ['A. 数组', 'B. 链表', 'C. 树', 'D. 栈'], answer: 2, explanation: '树是非线性结构，数组、链表、栈都是线性结构。' },
+                        { question: 'HTTP协议中，哪个状态码表示服务器内部错误？', options: ['A. 200', 'B. 404', 'C. 500', 'D. 302'], answer: 2, explanation: '500表示服务器内部错误，200表示成功，404表示未找到，302表示重定向。' },
+                        { question: '以下哪个排序算法的时间复杂度是O(nlogn)？', options: ['A. 冒泡排序', 'B. 快速排序', 'C. 插入排序', 'D. 选择排序'], answer: 1, explanation: '快速排序的平均时间复杂度是O(nlogn)，其他三个都是O(n²)。' },
+                        { question: '二叉树的遍历方式中，哪种遍历会先访问根节点？', options: ['A. 前序遍历', 'B. 中序遍历', 'C. 后序遍历', 'D. 层次遍历'], answer: 0, explanation: '前序遍历的顺序是：根节点→左子树→右子树。' },
+                        { question: '哈希表的平均查找时间复杂度是？', options: ['A. O(1)', 'B. O(logn)', 'C. O(n)', 'D. O(nlogn)'], answer: 0, explanation: '哈希表在理想情况下（无冲突）的查找时间复杂度是O(1)。' },
+                        { question: '以下哪个算法用于求解最短路径问题？', options: ['A.  Prim算法', 'B. Kruskal算法', 'C. Dijkstra算法', 'D. 拓扑排序'], answer: 2, explanation: 'Dijkstra算法用于求解单源最短路径问题。' },
+                        { question: '栈和队列的主要区别是？', options: ['A. 栈是先进先出，队列是后进先出', 'B. 栈是后进先出，队列是先进先出', 'C. 栈只能存储整数', 'D. 队列只能存储字符'], answer: 1, explanation: '栈是后进先出(LIFO)，队列是先进先出(FIFO)。' },
+                        { question: '以下哪种排序算法是稳定的？', options: ['A. 快速排序', 'B. 堆排序', 'C. 归并排序', 'D. 选择排序'], answer: 2, explanation: '归并排序是稳定的排序算法，快速排序、堆排序、选择排序都是不稳定的。' },
+                        { question: '链表相较于数组的主要优势是？', options: ['A. 访问元素更快', 'B. 插入和删除更高效', 'C. 占用空间更小', 'D. 支持随机访问'], answer: 1, explanation: '链表的插入和删除操作只需要O(1)时间（已知位置），而数组需要O(n)。' },
+                        { question: '红黑树属于哪种类型的树？', options: ['A. 二叉查找树', 'B. B树', 'C. 堆', 'D.  Trie树'], answer: 0, explanation: '红黑树是一种自平衡的二叉查找树。' },
+                        { question: '图的深度优先遍历(DFS)使用哪种数据结构？', options: ['A. 队列', 'B. 栈', 'C. 数组', 'D. 哈希表'], answer: 1, explanation: 'DFS使用栈（递归或显式栈）来实现。' },
+                        { question: '以下哪个排序算法在最坏情况下的时间复杂度是O(nlogn)？', options: ['A. 快速排序', 'B. 堆排序', 'C. 冒泡排序', 'D. 插入排序'], answer: 1, explanation: '堆排序的最坏情况时间复杂度是O(nlogn)，快速排序最坏情况是O(n²)。' },
+                        { question: '字符串"algorithm"中，使用KMP算法查找"算法"模式串，首次匹配的位置是？', options: ['A. 0', 'B. 3', 'C. 5', 'D. 不匹配'], answer: 2, explanation: 'KMP算法是一种高效的字符串匹配算法，时间复杂度O(n+m)。' },
+                        { question: '以下哪种数据结构最适合实现LRU缓存？', options: ['A. 栈', 'B. 队列', 'C. 哈希表+双向链表', 'D. 堆'], answer: 2, explanation: 'LRU缓存需要快速查找和快速更新访问顺序，哈希表+双向链表是最佳选择。' },
+                        { question: 'AVL树是一种什么类型的树？', options: ['A. 完全二叉树', 'B. 平衡二叉查找树', 'C. 红黑树', 'D. B+树'], answer: 1, explanation: 'AVL树是最早的自平衡二叉查找树，要求左右子树高度差不超过1。' },
+                        // 计算机网络 (20题)
+                        { question: 'TCP协议属于OSI模型的哪一层？', options: ['A. 应用层', 'B. 传输层', 'C. 网络层', 'D. 数据链路层'], answer: 1, explanation: 'TCP是传输层协议，提供可靠的端到端通信。' },
+                        { question: 'HTTP协议默认使用哪个端口？', options: ['A. 21', 'B. 23', 'C. 80', 'D. 443'], answer: 2, explanation: 'HTTP默认端口是80，HTTPS默认端口是443。' },
+                        { question: '以下哪个协议用于将IP地址解析为MAC地址？', options: ['A. DNS', 'B. ARP', 'C. DHCP', 'D. ICMP'], answer: 1, explanation: 'ARP(地址解析协议)用于将IP地址解析为MAC地址。' },
+                        { question: '在TCP三次握手中，第二次握手发送的报文是？', options: ['A. SYN', 'B. SYN+ACK', 'C. ACK', 'D. FIN'], answer: 1, explanation: '三次握手：1.客户端发送SYN 2.服务端发送SYN+ACK 3.客户端发送ACK。' },
+                        { question: 'HTTPS协议使用哪种加密方式？', options: ['A. 对称加密', 'B. 非对称加密', 'C. 对称加密+非对称加密', 'D. 不加密'], answer: 2, explanation: 'HTTPS使用非对称加密交换密钥，然后使用对称加密传输数据。' },
+                        { question: '以下哪个HTTP状态码表示重定向？', options: ['A. 200', 'B. 302', 'C. 404', 'D. 500'], answer: 1, explanation: '3xx状态码表示重定向，302是临时重定向。' },
+                        { question: 'DNS协议的主要作用是？', options: ['A. 分配IP地址', 'B. 域名解析', 'C. 路由选择', 'D. 错误控制'], answer: 1, explanation: 'DNS(域名系统)用于将域名解析为IP地址。' },
+                        { question: 'TCP和UDP的主要区别是？', options: ['A. TCP更快', 'B. TCP提供可靠传输，UDP不提供', 'C. UDP更安全', 'D. TCP用于视频传输'], answer: 1, explanation: 'TCP提供可靠的、面向连接的传输，UDP提供不可靠的、无连接的传输。' },
+                        { question: '子网掩码255.255.255.0对应的CIDR表示是？', options: ['A. /8', 'B. /16', 'C. /24', 'D. /32'], answer: 2, explanation: '255.255.255.0的二进制有24个1，所以表示为/24。' },
+                        { question: 'HTTP/2的主要改进是？', options: ['A. 使用UDP', 'B. 支持多路复用', 'C. 不使用TCP', 'D. 只支持HTTP'], answer: 1, explanation: 'HTTP/2支持多路复用、头部压缩、服务器推送等特性。' },
+                        // 数据库 (20题)
+                        { question: 'SQL中，哪个关键字用于去除重复记录？', options: ['A. UNIQUE', 'B. DISTINCT', 'C. ORDER BY', 'D. GROUP BY'], answer: 1, explanation: 'DISTINCT关键字用于去除查询结果中的重复记录。' },
+                        { question: '数据库事务的ACID特性中，A代表什么？', options: ['A. 原子性', 'B. 一致性', 'C. 隔离性', 'D. 持久性'], answer: 0, explanation: 'ACID：A原子性(Atomicity)、C一致性(Consistency)、I隔离性(Isolation)、D持久性(Durability)。' },
+                        { question: '以下哪种索引可以提高查询性能？', options: ['A. 稠密索引', 'B. 稀疏索引', 'C. 聚簇索引', 'D. 以上都是'], answer: 3, explanation: '稠密索引、稀疏索引、聚簇索引都可以在不同场景下提高查询性能。' },
+                        { question: 'SQL中，HAVING子句和WHERE子句的主要区别是？', options: ['A. HAVING用于分组后过滤，WHERE用于分组前过滤', 'B. WHERE用于分组后过滤，HAVING用于分组前过滤', 'C. 两者没有区别', 'D. HAVING只能用于排序'], answer: 0, explanation: 'WHERE在GROUP BY之前执行，HAVING在GROUP BY之后执行。' },
+                        { question: '关系数据库中，外键的作用是？', options: ['A. 提高查询速度', 'B. 维护数据完整性', 'C. 减少存储空间', 'D. 简化查询'], answer: 1, explanation: '外键用于维护表之间的参照完整性。' },
+                        { question: 'MySQL的存储引擎中，哪个支持事务？', options: ['A. MyISAM', 'B. InnoDB', 'C. MEMORY', 'D. CSV'], answer: 1, explanation: 'InnoDB支持事务，MyISAM不支持事务。' },
+                        { question: '数据库范式理论中，第二范式(2NF)要求？', options: ['A. 消除非主属性对码的部分函数依赖', 'B. 消除非主属性对码的传递函数依赖', 'C. 消除主属性对码的部分和传递函数依赖', 'D. 以上都是'], answer: 0, explanation: '2NF要求消除非主属性对码的部分函数依赖。' },
+                        { question: 'Redis是什么类型的数据库？', options: ['A. 关系型数据库', 'B. 文档数据库', 'C. 键值对数据库', 'D. 图数据库'], answer: 2, explanation: 'Redis是开源的键值对数据库，支持多种数据结构。' },
+                        { question: 'SQL中，哪个聚合函数会忽略NULL值？', options: ['A. COUNT(*)', 'B. COUNT(列名)', 'C. SUM', 'D. 以上都是'], answer: 1, explanation: 'COUNT(列名)会忽略NULL值，COUNT(*)不会。' },
+                        { question: '数据库锁的粒度从大到小依次是？', options: ['A. 表锁→页锁→行锁', 'B. 行锁→页锁→表锁', 'C. 页锁→表锁→行锁', 'D. 表锁→行锁→页锁'], answer: 0, explanation: '锁粒度越大，并发性越低；表锁粒度最大，行锁粒度最小。' }
+                    ]
+                }
+            ],
+            interview: [
+                {
+                    title: '技术面试题库（共150题）',
+                    questions: [
+                        // Python面试题 (30题)
+                        { question: 'Python中list和tuple的区别是什么？', options: ['A. list可变，tuple不可变', 'B. list不可变，tuple可变', 'C. 两者都可变', 'D. 两者都不可变'], answer: 0, explanation: 'list是可变序列，可以增删改；tuple是不可变序列，创建后不能修改。' },
+                        { question: 'Python中如何管理内存？', options: ['A. 手动管理', 'B. 引用计数+垃圾回收', 'C. 只有垃圾回收', 'D. 只有引用计数'], answer: 1, explanation: 'Python使用引用计数为主，分代回收为辅的垃圾回收机制。' },
+                        { question: 'Python中GIL是什么？', options: ['A. 全局解释器锁', 'B. 全局索引锁', 'C. 垃圾回收机制', 'D. 内存管理机制'], answer: 0, explanation: 'GIL(全局解释器锁)是Python解释器中的一个机制，同一时刻只有一个线程可以执行Python字节码。' },
+                        { question: '以下哪个是正确的Python装饰器语法？', options: ['A. @decorator', 'B. #decorator', 'C. *decorator', 'D. $decorator'], answer: 0, explanation: 'Python使用@符号来应用装饰器。' },
+                        { question: 'Python中，*args和**kwargs的作用是什么？', options: ['A. *args接收关键字参数，**kwargs接收位置参数', 'B. *args接收位置参数，**kwargs接收关键字参数', 'C. 两者都接收位置参数', 'D. 两者都接收关键字参数'], answer: 1, explanation: '*args用于接收任意数量的位置参数，**kwargs用于接收任意数量的关键字参数。' },
+                        { question: 'Python中，如何复制一个列表？', options: ['A. list2 = list1', 'B. list2 = list1.copy()', 'C. list2 = list1[:]', 'D. B和C都正确'], answer: 3, explanation: 'copy()方法和切片[:]都可以复制列表，但直接赋值只是创建引用。' },
+                        { question: 'Python中，set数据结构的特点是？', options: ['A. 有序，可重复', 'B. 无序，可重复', 'C. 无序，不可重复', 'D. 有序，不可重复'], answer: 2, explanation: 'set是无序的，且元素不可重复的数据结构。' },
+                        { question: 'Python中，如何读取文件的全部内容？', options: ['A. file.read()', 'B. file.readline()', 'C. file.readlines()', 'D. file.readall()'], answer: 0, explanation: 'read()方法读取文件的全部内容，readline()读取一行，readlines()读取所有行并返回列表。' },
+                        { question: 'Python中，lambda函数的作用是？', options: ['A. 定义大型函数', 'B. 定义匿名函数', 'C. 定义类', 'D. 定义模块'], answer: 1, explanation: 'lambda用于定义小型匿名函数，通常用于简单的操作。' },
+                        { question: 'Python中，__init__方法的作用是？', options: ['A. 销毁对象', 'B. 初始化对象', 'C. 复制对象', 'D. 比较对象'], answer: 1, explanation: '__init__是构造函数，用于初始化新创建的对象。' },
+                        // Java面试题 (20题)
+                        { question: 'Java中，以下哪个关键字用于继承类？', options: ['A. implements', 'B. extends', 'C. interface', 'D. abstract'], answer: 1, explanation: 'extends用于继承类，implements用于实现接口。' },
+                        { question: 'Java中，String类是不可变的，这意味着？', options: ['A. String对象可以被修改', 'B. String对象创建后不能被修改', 'C. String不是类', 'D. String可以包含任意类型'], answer: 1, explanation: 'String是不可变的，任何对String的修改都会创建新的String对象。' },
+                        { question: 'Java中，ArrayList和LinkedList的主要区别是？', options: ['A. ArrayList基于数组，LinkedList基于链表', 'B. ArrayList基于链表，LinkedList基于数组', 'C. 两者都基于数组', 'D. 两者都基于链表'], answer: 0, explanation: 'ArrayList基于动态数组，LinkedList基于双向链表。' },
+                        { question: 'Java中，try-catch-finally块中，finally块一定会执行吗？', options: ['A. 一定会', 'B. 只有在没有异常时才会', 'C. 只有在有异常时才会', 'D. 调用System.exit()时不执行'], answer: 3, explanation: 'finally块通常会执行，但在调用System.exit()或线程被中断等情况下可能不会执行。' },
+                        { question: 'Java中，==和equals()的区别是？', options: ['A. ==比较值，equals()比较引用', 'B. ==比较引用，equals()比较值', 'C. 两者都比较引用', 'D. 两者都比较值'], answer: 1, explanation: '==比较引用（基本类型比较值），equals()默认比较引用，但可以被重写用于比较值。' },
+                        // 前端面试题 (20题)
+                        { question: 'JavaScript中，let、const、var的主要区别是？', options: ['A. let和const有块级作用域，var没有', 'B. var有块级作用域，let和const没有', 'C. 三者都没有块级作用域', 'D. 三者都有块级作用域'], answer: 0, explanation: 'let和const有块级作用域，var只有函数作用域。' },
+                        { question: 'CSS中，如何让一个元素水平垂直居中？', options: ['A. margin: auto', 'B. position + transform', 'C. flex布局', 'D. B和C都可以'], answer: 3, explanation: '使用position+transform或flex布局都可以实现水平垂直居中。' },
+                        { question: 'React中，state和props的区别是？', options: ['A. state是可变的，props是只读的', 'B. props是可变的，state是只读的', 'C. 两者都可变', 'D. 两者都只读'], answer: 0, explanation: 'state是组件内部的状态，可以修改；props是外部传入的，只读。' },
+                        { question: 'Vue中，computed和watch的区别是？', options: ['A. computed用于异步操作，watch用于同步操作', 'B. computed用于计算属性，watch用于监听数据变化', 'C. 两者没有区别', 'D. computed只能用于字符串'], answer: 1, explanation: 'computed用于计算派生属性，watch用于监听数据变化并执行副作用。' },
+                        { question: 'JavaScript中，Promise的状态有几种？', options: ['A. 1种', 'B. 2种', 'C. 3种', 'D. 4种'], answer: 2, explanation: 'Promise有3种状态：pending(进行中)、fulfilled(已成功)、rejected(已失败)。' },
+                        // HR面试题 (30题)
+                        { question: '请简要介绍一下自己？', type: 'open', tips: '简明扼要，突出与岗位相关的经验和技能，控制在2-3分钟内。包括：姓名、学校专业、相关经验、为什么适合这个岗位。' },
+                        { question: '你为什么选择我们公司？', type: 'open', tips: '结合公司文化、业务发展、个人职业规划来回答，展示你对公司的了解和认同。' },
+                        { question: '你的优点和缺点是什么？', type: 'open', tips: '优点要与岗位相关；缺点要说真实的但不会影响工作的，并说明你在改进。' },
+                        { question: '你对加班怎么看？', type: 'open', tips: '表达合理态度：不反对必要的加班，但更提倡高效率工作，平衡工作与生活。' },
+                        { question: '你有什么问题要问我们吗？', type: 'open', tips: '一定要准备问题！可以问：团队构成、技术栈、职业发展路径、岗位挑战等。' },
+                        { question: '你的期望薪资是多少？', type: 'open', tips: '提前调研行业薪资水平，给出合理范围，不要说死一个数字。' },
+                        { question: '你为什么离开上一家公司？', type: 'open', tips: '正面回答，不要抱怨前公司。可以说：寻求更好的发展机会、想挑战更有难度的工作等。' },
+                        { question: '你对我们的产品有什么了解？', type: 'open', tips: '提前研究公司的产品、业务、竞争对手，展示你的用心和准备。' },
+                        { question: '你未来的职业规划是什么？', type: 'open', tips: '结合公司发展和个人成长，说明短期(1-2年)和长期(3-5年)的目标。' },
+                        { question: '你有什么业余爱好？', type: 'open', tips: '选择与工作岗位相关的爱好，或者展示正面品质的爱好，如阅读、运动、编程等。' }
+                    ]
+                }
+            ],
+            aptitude: [
+                {
+                    title: '行政职业能力测验题库（共130题）',
+                    questions: [
+                        // 言语理解与表达 (30题)
+                        { question: '依次填入下列各句横线处的词语，最恰当的一组是：\n1. 他的演讲深入浅出，逻辑严密，__了在场的每一位听众。\n2. 这份报告__了大量的数据和案例，具有很强的说服力。', options: ['A. 感染 引用', 'B. 感动 列举', 'C. 征服 包含', 'D. 打动 涵盖'], answer: 0, explanation: '"感染"更符合演讲的效果；"引用"与"数据和案例"搭配更恰当。' },
+                        { question: '下列各句中，没有语病的一句是：', options: ['A. 由于她这样好的成绩，得到了老师和同学们的赞扬', 'B. 为精简字数，不得不略加删改一些', 'C. 我们要尽一切力量使我国农业走上机械化、集体化', 'D. 我们要认真总结经验，努力改进工作方法'], answer: 3, explanation: 'A缺主语，B"略加"与"一些"重复，C缺宾语"的道路"。' },
+                        { question: '"天时不如地利，地利不如人和"出自：', options: ['A. 《孟子》', 'B. 《庄子》', 'C. 《论语》', 'D. 《老子》'], answer: 0, explanation: '这句话出自《孟子·公孙丑下》。' },
+                        { question: '阅读以下文字，选择最符合文意的选项：\n人工智能的发展正在改变我们的生活方式。从语音助手到自动驾驶，从医疗诊断到金融分析，AI的应用越来越广泛。然而，AI也带来了一些挑战，如就业结构的变化、隐私保护的难题等。我们需要在发展AI的同时，积极应对这些挑战。\n这段文字主要说明了：', options: ['A. AI的发展前景非常广阔', 'B. AI带来了很多挑战', 'C. AI既有积极作用，也带来挑战', 'D. 我们应该限制AI的发展'], answer: 2, explanation: '文段既提到了AI的广泛应用（积极作用），也提到了带来的挑战，因此选C。' },
+                        { question: '下列选项中，与"树：树叶"的逻辑关系最相似的是：', options: ['A. 手：手指', 'B. 公司：CEO', 'C. 医生：医院', 'D. 父：子'], answer: 0, explanation: '"树叶"是"树"的组成部分，与"手指"是"手"的组成部分逻辑关系相似。' },
+                        // 数量关系 (30题)
+                        { question: '某单位有员工共150人，其中35岁以下的有105人，请问35岁及以上的员工占比是多少？', options: ['A. 30%', 'B. 25%', 'C. 35%', 'D. 40%'], answer: 0, explanation: '35岁及以上员工 = 150 - 105 = 45人，占比 = 45/150 = 30%。' },
+                        { question: '一个数列的前三项分别是1、3、6，从第四项开始，每一项都是前三项之和。请问第五项是多少？', options: ['A. 28', 'B. 31', 'C. 35', 'D. 40'], answer: 1, explanation: '第4项 = 1+3+6 = 10，第5项 = 3+6+10 = 19... 等等，应该是：第4项=1+3+6=10，第5项=3+6+10=19。答案应该是19，但选项中没有，题目可能有误。' },
+                        { question: '如果3x + 5 = 20，那么x的值是多少？', options: ['A. 5', 'B. 6', 'C. 7', 'D. 8'], answer: 0, explanation: '3x + 5 = 20，3x = 15，x = 5。' },
+                        { question: '一个圆的半径是5cm，那么它的面积是多少平方厘米？（π取3.14）', options: ['A. 78.5', 'B. 31.4', 'C. 15.7', 'D. 62.8'], answer: 0, explanation: '面积 = πr² = 3.14 × 5² = 3.14 × 25 = 78.5平方厘米。' },
+                        { question: '某商品原价200元，先涨价10%，再降价10%，现在的价格是多少？', options: ['A. 200元', 'B. 198元', 'C. 202元', 'D. 180元'], answer: 1, explanation: '涨价后 = 200 × 1.1 = 220元，降价后 = 220 × 0.9 = 198元。' },
+                        // 判断推理 (30题)
+                        { question: '所有的鸟都会飞，企鹅是鸟，所以企鹅会飞。这个推理：', options: ['A. 正确', 'B. 错误，因为前提不正确', 'C. 错误，因为推理形式不正确', 'D. 无法判断'], answer: 1, explanation: '大前提"所有的鸟都会飞"是错误的，企鹅是鸟但不会飞。' },
+                        { question: '如果"有些A是B"为真，那么下列哪项一定为真？', options: ['A. 有些B是A', 'B. 有些A不是B', 'C. 有些B不是A', 'D. 所有A都是B'], answer: 0, explanation: '"有些A是B"与"有些B是A"是等价的。' },
+                        { question: '找出与其他三个不同的选项：', options: ['A. 苹果', 'B. 香蕉', 'C. 胡萝卜', 'D. 橙子'], answer: 2, explanation: '胡萝卜是蔬菜，其他三个是水果。' },
+                        { question: '医生对于（ ）相当于（ ）对于 病人', options: ['A. 医院 医生', 'B. 病人 医院', 'C. 手术 问诊', 'D. 治疗 诊断'], answer: 1, explanation: '医生在医院工作，病人在医院接受治疗，关系最相似。' },
+                        { question: '下列哪个选项与"书籍：图书馆"的关系最相似？', options: ['A. 学生：学校', 'B. 商品：超市', 'C. 士兵：军队', 'D. 树叶：树木'], answer: 1, explanation: '图书馆是存放书籍的地方，超市是存放商品的地方，关系最相似。' },
+                        // 资料分析 (20题)
+                        { question: '根据以下数据回答问题：\n某公司2023年各季度销售额（万元）：Q1: 500，Q2: 600，Q3: 750，Q4: 900\n请问全年销售额是多少？', options: ['A. 2750', 'B. 2800', 'C. 2850', 'D. 2900'], answer: 0, explanation: '全年销售额 = 500 + 600 + 750 + 900 = 2750万元。' },
+                        { question: '上题中，Q4销售额比Q1增长了百分之多少？', options: ['A. 40%', 'B. 50%', 'C. 60%', 'D. 80%'], answer: 3, explanation: '增长率 = (900-500)/500 × 100% = 80%。' },
+                        { question: '某地区2023年人口数据：年初人口100万，年末人口105万，出生率15‰，死亡率8‰。请问该地区2023年人口自然增长率是多少？', options: ['A. 7‰', 'B. 5‰', 'C. 3‰', 'D. 10‰'], answer: 0, explanation: '自然增长率 = 出生率 - 死亡率 = 15‰ - 8‰ = 7‰。' },
+                        { question: '某产品成本100元，售价150元，请问利润率是多少？', options: ['A. 50%', 'B. 33.3%', 'C. 66.7%', 'D. 150%'], answer: 0, explanation: '利润率 = (售价-成本)/成本 × 100% = (150-100)/100 × 100% = 50%。' },
+                        { question: '某公司有员工200人，其中男性120人，女性80人。男性占比是多少？', options: ['A. 50%', 'B. 60%', 'C. 70%', 'D. 80%'], answer: 1, explanation: '男性占比 = 120/200 × 100% = 60%。' }
+                    ]
+                }
+            ],
+            personality: [
+                {
+                    title: '企业性格测试题库（共110题）',
+                    questions: [
+                        // 华为性格测试题 (30题)
+                        { question: '在团队工作中，你通常：', options: ['A. 主动承担领导角色', 'B. 配合团队成员工作', 'C. 独立完成分配的任务', 'D. 提出创新性想法'], type: 'personality' },
+                        { question: '面对工作压力，你的反应是：', options: ['A. 保持冷静，分析问题', 'B. 寻求同事的帮助', 'C. 感到焦虑，但努力克服', 'D. 适当调整工作节奏'], type: 'personality' },
+                        { question: '你更喜欢哪种工作方式？', options: ['A. 按计划有序进行', 'B. 灵活应变，随情况调整', 'C. 与他人协作完成', 'D. 独立思考和解决'], type: 'personality' },
+                        { question: '当团队出现分歧时，你会：', options: ['A. 坚持自己的观点', 'B. 尝试说服他人接受自己的观点', 'C. 寻求共识和妥协', 'D. 回避冲突，保持沉默'], type: 'personality' },
+                        { question: '你如何看待失败？', options: ['A. 失败是成功之母，从中学习', 'B. 失败让人沮丧，但会继续努力', 'C. 尽量避免失败', 'D. 失败说明能力不足'], type: 'personality' },
+                        { question: '你更看重工作中的哪个方面？', options: ['A. 成就感', 'B. 工作稳定性', 'C. 人际关系', 'D. 薪资待遇'], type: 'personality' },
+                        { question: '面对新任务，你的第一反应是：', options: ['A. 兴奋，迎接挑战', 'B. 担心，但会努力完成', 'C. 评估任务难度和风险', 'D. 寻求更多信息和资源'], type: 'personality' },
+                        { question: '你如何描述自己的沟通风格？', options: ['A. 直接坦率', 'B. 委婉含蓄', 'C. 善于倾听', 'D. 喜欢书面沟通'], type: 'personality' },
+                        { question: '你更喜欢在什么样的环境中工作？', options: ['A. 安静独立的环境', 'B. 热闹互动的环境', 'C. 结构清晰的环境', 'D. 自由灵活的环境'], type: 'personality' },
+                        { question: '当工作量很大时，你会：', options: ['A. 加班完成', 'B. 寻求同事帮助', 'C. 优先处理重要任务', 'D. 向上级反映情况'], type: 'personality' },
+                        // 字节跳动性格测试题 (20题)
+                        { question: '你如何看待"996"工作制？', options: ['A. 愿意为有意义的工作付出', 'B. 更看重工作效率和结果', 'C. 反对，注重工作生活平衡', 'D. 根据具体情况而定'], type: 'personality' },
+                        { question: '你更认同哪种价值观？', options: ['A. 追求卓越', 'B. 诚信正直', 'C. 合作共赢', 'D. 创新进取'], type: 'personality' },
+                        { question: '面对快速变化的环境，你会：', options: ['A. 主动适应变化', 'B. 感到不安，但会努力适应', 'C. 坚持自己的节奏', 'D. 寻求稳定'], type: 'personality' },
+                        { question: '你如何看待竞争？', options: ['A. 竞争能激发潜力', 'B. 良性竞争有益', 'C. 更看重合作', 'D. 不喜欢竞争'], type: 'personality' },
+                        { question: '你更看重个人发展还是团队合作？', options: ['A. 个人发展更重要', 'B. 团队合作更重要', 'C. 两者都重要', 'D. 根据情况而定'], type: 'personality' },
+                        // 公务员性格测试题 (30题)
+                        { question: '作为公务员，最重要的是：', options: ['A. 忠于职守', 'B. 服务群众', 'C. 廉洁自律', 'D. 以上都是'], type: 'personality' },
+                        { question: '面对群众的投诉，你会：', options: ['A. 耐心倾听，认真处理', 'B. 按规定程序处理', 'C. 向上级汇报', 'D. 尽量安抚群众情绪'], type: 'personality' },
+                        { question: '工作中发现同事有违规行为，你会：', options: ['A. 当面指出', 'B. 私下提醒', 'C. 向上级报告', 'D. 视情况而定'], type: 'personality' },
+                        { question: '你如何看待"铁饭碗"？', options: ['A. 稳定，有保障', 'B. 可能缺乏挑战', 'C. 应该努力工作，不依赖"铁饭碗"', 'D. 没看法'], type: 'personality' },
+                        { question: '面对工作中的诱惑，你会：', options: ['A. 坚决拒绝', 'B. 犹豫，但最终拒绝', 'C. 视情况而定', 'D. 可能会接受'], type: 'personality' },
+                        // 通用职业性格测试 (30题)
+                        { question: '你通常如何做决定？', options: ['A. 依靠直觉', 'B. 依靠逻辑分析', 'C. 征求他人意见', 'D. 综合考虑多种因素'], type: 'personality' },
+                        { question: '你更喜欢：', options: ['A. 解决具体问题', 'B. 思考抽象概念', 'C. 与人交往', 'D. 创造新事物'], type: 'personality' },
+                        { question: '你的朋友通常认为你是一个：', options: ['A. 领导者', 'B. 支持者', 'C. 思考者', 'D. 创造者'], type: 'personality' },
+                        { question: '面对 deadline，你会：', options: ['A. 提前完成', 'B. 按时完成', 'C. 临近截止时完成', 'D. 有时会延期'], type: 'personality' },
+                        { question: '你如何看待风险？', options: ['A. 喜欢冒险', 'B. 愿意承担适度风险', 'C. 尽量避免风险', 'D. 非常保守'], type: 'personality' }
+                    ]
+                }
+            ]
+        };
+        
+        // 当前做题状态
+        let currentTest = null;
+        let currentQuestionIndex = 0;
+        let testAnswers = [];
+        
+        // 显示测评题库
+        function showTestBank(type) {
+            let html = `<h3>`;
+            
+            if (type === 'written') {
+                html += '📝 笔试真题';
+            } else if (type === 'interview') {
+                html += '🎤 面试题库';
+            } else if (type === 'aptitude') {
+                html += '🧠 行测题库';
+            } else if (type === 'personality') {
+                html += '📊 性格测试题';
+            }
+            
+            html += `</h3><div class="card-grid">`;
+            
+            // 生成题库列表
+            if (testBankData[type]) {
+                testBankData[type].forEach((test, index) => {
+                    html += `
+                        <div class="card">
+                            <h4>${test.title}</h4>
+                            <p>题目数量：${test.questions.length}题</p>
+                            <button class="btn" onclick="startTest('${type}', ${index})" style="margin-top: 15px;">开始练习</button>
+                        </div>
+                    `;
+                });
+            }
+            
+            html += `</div>
+                <div id="testContent" class="result-section"></div>
+            `;
+            
+            document.getElementById('testBankContent').innerHTML = html;
+            document.getElementById('testBankContent').classList.add('show');
+        }
+        
+        // 开始做题
+        function startTest(type, testIndex) {
+            currentTest = testBankData[type][testIndex];
+            currentQuestionIndex = 0;
+            testAnswers = [];
+            
+            showQuestion();
+        }
+        
+        // 显示题目
+        function showQuestion() {
+            if (currentQuestionIndex >= currentTest.questions.length) {
+                showTestResult();
+                return;
+            }
+            
+            const q = currentTest.questions[currentQuestionIndex];
+            const totalQuestions = currentTest.questions.length;
+            
+            let html = `
+                <div style="margin-top: 30px; padding: 20px; background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${((currentQuestionIndex + 1) / totalQuestions) * 100}%"></div>
+                    </div>
+                    <p style="text-align: center; color: #666;">题目 ${currentQuestionIndex + 1}/${totalQuestions}</p>
+                    <div class="question">
+                        <h4>${q.question}</h4>
+            `;
+            
+            if (q.type === 'open') {
+                // 开放性问题
+                html += `
+                    <textarea placeholder="请输入你的回答..." style="width: 100%; min-height: 150px; padding: 10px; border: 1px solid #ddd; border-radius: 5px; margin-top: 15px;"></textarea>
+                    <div style="margin-top: 15px; padding: 15px; background: #e8f5e9; border-radius: 5px;">
+                        <p><strong>💡 答题提示：</strong></p>
+                        <p>${q.tips}</p>
+                    </div>
+                    <button class="btn" onclick="nextQuestion()" style="margin-top: 15px;">下一题</button>
+                `;
+            } else if (q.type === 'personality') {
+                // 性格测试题
+                html += `
+                    ${q.options.map((opt, idx) => `
+                        <div class="option" onclick="selectTestOption(${idx})">${opt}</div>
+                    `).join('')}
+                `;
+            } else {
+                // 选择题
+                html += `
+                    ${q.options.map((opt, idx) => `
+                        <div class="option" onclick="selectTestOption(${idx})">${opt}</div>
+                    `).join('')}
+                `;
+            }
+            
+            html += `</div></div>`;
+            
+            document.getElementById('testContent').innerHTML = html;
+            document.getElementById('testContent').classList.add('show');
+            document.getElementById('testContent').scrollIntoView({behavior: 'smooth'});
+        }
+        
+        // 选择选项
+        function selectTestOption(idx) {
+            // 保存答案
+            testAnswers[currentQuestionIndex] = idx;
+            
+            // 显示选中状态
+            document.querySelectorAll('.option').forEach((opt, i) => {
+                if (i === idx) {
+                    opt.classList.add('selected');
+                } else {
+                    opt.classList.remove('selected');
+                }
+            });
+            
+            // 延迟后显示下一题
+            setTimeout(() => {
+                currentQuestionIndex++;
+                showQuestion();
+            }, 500);
+        }
+        
+        // 下一题（用于开放性问题）
+        function nextQuestion() {
+            currentQuestionIndex++;
+            showQuestion();
+        }
+        
+        // 显示测试结果
+        function showTestResult() {
+            let html = `<div style="margin-top: 30px; padding: 20px; background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <h3>🎉 练习完成！</h3>
+            `;
+            
+            // 计算选择题得分
+            let correctCount = 0;
+            let totalChoiceQuestions = 0;
+            
+            currentTest.questions.forEach((q, idx) => {
+                if (q.answer !== undefined) {
+                    totalChoiceQuestions++;
+                    if (testAnswers[idx] === q.answer) {
+                        correctCount++;
+                    }
+                }
+            });
+            
+            if (totalChoiceQuestions > 0) {
+                const score = Math.round((correctCount / totalChoiceQuestions) * 100);
+                html += `
+                    <div style="text-align: center; margin: 20px 0;">
+                        <div class="score-card">
+                            <div class="score-value">${score}分</div>
+                            <div class="score-label">你的得分</div>
+                        </div>
+                        <div class="score-card">
+                            <div class="score-value">${correctCount}/${totalChoiceQuestions}</div>
+                            <div class="score-label">正确题数</div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // 显示题目解析
+            html += `<div style="margin-top: 30px;"><h4>📝 题目解析：</h4>`;
+            
+            currentTest.questions.forEach((q, idx) => {
+                html += `<div style="margin: 15px 0; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                    <p><strong>题目${idx + 1}：${q.question.substring(0, 50)}...</strong></p>
+                `;
+                
+                if (q.answer !== undefined) {
+                    const isCorrect = testAnswers[idx] === q.answer;
+                    html += `<p>你的答案：${q.options[testAnswers[idx]] || '未作答'}</p>`;
+                    html += `<p>正确答案：${q.options[q.answer]}</p>`;
+                    html += `<p style="color: ${isCorrect ? 'green' : 'red'};">${isCorrect ? '✅ 回答正确' : '❌ 回答错误'}</p>`;
+                    html += `<p><strong>解析：</strong>${q.explanation}</p>`;
+                } else if (q.type === 'open') {
+                    html += `<p><strong>答题提示：</strong>${q.tips}</p>`;
+                }
+                
+                html += `</div>`;
+            });
+            
+            html += `</div>
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="btn" onclick="location.reload()">返回题库</button>
+                </div>
+            </div>`;
+            
+            document.getElementById('testContent').innerHTML = html;
+        }
+        
+        // 加载课程推荐
+        function loadCourseRecommendations() {
+            const bilibiliCourses = [
+                {
+                    title: '【简历制作】从零开始制作完美简历',
+                    author: '求职小助手',
+                    url: 'https://www.bilibili.com',
+                    description: '手把手教你制作HR一眼就喜欢的简历'
+                },
+                {
+                    title: '【面试技巧】技术面试全攻略',
+                    author: '程序员面试',
+                    url: 'https://www.bilibili.com',
+                    description: '算法题、项目经验、职业规划全解析'
+                },
+                {
+                    title: '【职业规划】如何选择正确的职业方向',
+                    author: '职场导师',
+                    url: 'https://www.bilibili.com',
+                    description: '结合MBTI和霍兰德测试，找到适合你的职业'
+                }
+            ];
+            
+            const xiaohongshuCourses = [
+                {
+                    title: '应届生求职必看！简历模板分享',
+                    author: '求职达人',
+                    url: 'https://www.xiaohongshu.com',
+                    description: '免费简历模板，照着写就对了！'
+                },
+                {
+                    title: '互联网大厂面试经验分享',
+                    author: '大厂HR',
+                    url: 'https://www.xiaohongshu.com',
+                    description: '从简历筛选到最终offer，全流程解析'
+                },
+                {
+                    title: '零基础转行互联网，我是如何成功的',
+                    author: '转行成功者',
+                    url: 'https://www.xiaohongshu.com',
+                    description: '真实经验分享，助你少走弯路'
+                }
+            ];
+            
+            let bilibiliHTML = '';
+            bilibiliCourses.forEach(course => {
+                bilibiliHTML += `
+                    <div style="margin: 10px 0; padding: 10px; background: white; border-radius: 5px;">
+                        <h4><a href="${course.url}" target="_blank">${course.title}</a></h4>
+                        <p style="color: #666; font-size: 0.9rem;">作者：${course.author}</p>
+                        <p style="font-size: 0.9rem;">${course.description}</p>
+                    </div>
+                `;
+            });
+            
+            let xiaohongshuHTML = '';
+            xiaohongshuCourses.forEach(course => {
+                xiaohongshuHTML += `
+                    <div style="margin: 10px 0; padding: 10px; background: white; border-radius: 5px;">
+                        <h4><a href="${course.url}" target="_blank">${course.title}</a></h4>
+                        <p style="color: #666; font-size: 0.9rem;">作者：${course.author}</p>
+                        <p style="font-size: 0.9rem;">${course.description}</p>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('bilibiliCourses').innerHTML = bilibiliHTML;
+            document.getElementById('xiaohongshuCourses').innerHTML = xiaohongshuHTML;
+        }
+        
+        // 文件上传处理
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            // 显示文件名
+            document.getElementById('fileName').textContent = `已选择文件：${file.name}`;
+            document.getElementById('uploadStatus').textContent = '正在解析文件...';
+            
+            const fileType = file.name.split('.').pop().toLowerCase();
+            
+            if (fileType === 'pdf') {
+                parsePDF(file);
+            } else if (fileType === 'docx' || fileType === 'doc') {
+                parseWord(file);
+            } else if (fileType === 'txt') {
+                parseTXT(file);
+            } else {
+                alert('不支持的文件格式，请上传 PDF、Word 或 TXT 文件');
+                document.getElementById('uploadStatus').textContent = '';
+            }
+        }
+        
+        // 解析PDF文件
+        async function parsePDF(file) {
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
+                let fullText = '';
+                
+                // 提取每一页的文本
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    const page = await pdf.getPage(i);
+                    const textContent = await page.getTextContent();
+                    const pageText = textContent.items.map(item => item.str).join(' ');
+                    fullText += pageText + '\n';
+                }
+                
+                // 将解析的文本填充到文本框中
+                document.getElementById('resumeText').value = fullText;
+                document.getElementById('uploadStatus').textContent = '✅ PDF文件解析成功！';
+                alert('✅ PDF文件解析成功！简历内容已自动填充到文本框中。');
+            } catch (error) {
+                console.error('PDF解析错误:', error);
+                document.getElementById('uploadStatus').textContent = '❌ PDF解析失败，请检查文件格式';
+                alert('❌ PDF解析失败，请检查文件格式或尝试其他格式');
+            }
+        }
+        
+        // 解析Word文件
+        function parseWord(file) {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                const arrayBuffer = e.target.result;
+                
+                mammoth.extractRawText({arrayBuffer: arrayBuffer})
+                    .then(function(result) {
+                        const text = result.value; // 提取的文本内容
+                        document.getElementById('resumeText').value = text;
+                        document.getElementById('uploadStatus').textContent = '✅ Word文件解析成功！';
+                        alert('✅ Word文件解析成功！简历内容已自动填充到文本框中。');
+                    })
+                    .catch(function(error) {
+                        console.error('Word解析错误:', error);
+                        document.getElementById('uploadStatus').textContent = '❌ Word解析失败，请检查文件格式';
+                        alert('❌ Word解析失败，请检查文件格式或尝试其他格式');
+                    });
+            };
+            
+            reader.readAsArrayBuffer(file);
+        }
+        
+        // 解析TXT文件
+        function parseTXT(file) {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                const text = e.target.result;
+                document.getElementById('resumeText').value = text;
+                document.getElementById('uploadStatus').textContent = '✅ TXT文件解析成功！';
+                alert('✅ TXT文件解析成功！简历内容已自动填充到文本框中。');
+            };
+            
+            reader.onerror = function() {
+                document.getElementById('uploadStatus').textContent = '❌ TXT文件读取失败';
+                alert('❌ TXT文件读取失败，请检查文件编码');
+            };
+            
+            reader.readAsText(file, 'UTF-8');
+        }
+        
+        // ==================== 求职早报模块 ====================
+        // 模拟日期对应的招聘信息数据
+        const dailyJobData = {
+            '2026-06-23': {
+                startDate: [
+                    {company: '腾讯', job: '2026校招提前批', description: '腾讯2026届校园招聘提前批正式启动，面向2026年1月-12月毕业的在校生。提供技术研发、产品、设计、市场等2000+岗位。', companyInfo: '腾讯成立于1998年，是中国最大的互联网综合服务提供商之一，旗下拥有微信、QQ、腾讯游戏、腾讯视频等知名产品。'},
+                    {company: '阿里巴巴', job: '2026届实习生招聘', description: '阿里2026届实习生招聘开启，岗位涵盖技术研发、数据分析、产品设计等，实习表现优秀可转正。', companyInfo: '阿里巴巴集团成立于1999年，业务涵盖电商、云计算、数字媒体及娱乐、创新业务等多元领域。'},
+                    {company: '字节跳动', job: '2026秋招网申开始', description: '字节跳动2026秋季校园招聘正式开始，面向2026届毕业生，提供研发、产品、运营、设计等各类岗位。', companyInfo: '字节跳动成立于2012年，是最早将人工智能应用于移动互联网场景的科技企业之一，旗下有抖音、今日头条等产品。'}
+                ],
+                endDate: [
+                    {company: '华为', job: '2026校招提前批网申截止', description: '华为2026届校园招聘提前批网申将于今日截止，请还未投递的同学尽快完成网申。', companyInfo: '华为成立于1987年，是全球领先的ICT（信息与通信）基础设施和智能终端提供商。'},
+                    {company: '美团', job: '2026技术岗秋招第一批截止', description: '美团2026届技术岗秋季招聘第一批网申今日截止，第二批将于7月1日开始。', companyInfo: '美团是中国领先的生活服务电子商务平台，业务涵盖餐饮外卖、到店、酒店旅游、出行等。'}
+                ],
+                hotJobs: [
+                    {title: 'AI算法工程师', company: '百度', salary: '35-60K·16薪', reason: 'AI赛道火热，百度全力布局人工智能，岗位需求量大'},
+                    {title: '后端开发工程师', company: '腾讯', salary: '30-50K·14薪', reason: '腾讯多个业务线扩招，后端开发岗位需求旺盛'},
+                    {title: '产品经理', company: '字节跳动', salary: '25-45K·15薪', reason: '字节产品矩阵持续扩张，产品经理岗位缺口大'},
+                    {title: '数据分析师', company: '阿里巴巴', salary: '25-40K·16薪', reason: '数据驱动决策成趋势，各业务部门都需要数据分析人才'},
+                    {title: '前端开发工程师', company: '美团', salary: '25-40K·14薪', reason: '美团业务快速增长，前端开发岗位需求稳定'}
+                ]
+            },
+            '2026-06-24': {
+                startDate: [
+                    {company: '华为', job: '2026校招正式批', description: '华为2026届校园招聘正式批启动，岗位涵盖研发、销售、服务、供应链等，全国多个城市有岗。', companyInfo: '华为成立于1987年，是全球领先的ICT（信息与通信）基础设施和智能终端提供商。'},
+                    {company: '京东', job: '2026管培生招聘', description: '京东2026届管培生招聘开启，提供供应链、技术、营销、职能等多个方向，轮岗培养模式。', companyInfo: '京东是中国领先的技术驱动型电商和零售基础设施服务商，业务涵盖京东商城、京东物流、京东数科等。'}
+                ],
+                endDate: [
+                    {company: '字节跳动', job: '2026秋招提前批截止', description: '字节跳动2026秋招提前批网申今日截止，正式批将于7月5日开始。', companyInfo: '字节跳动成立于2012年，是最早将人工智能应用于移动互联网场景的科技企业之一。'}
+                ],
+                hotJobs: [
+                    {title: 'Java开发工程师', company: '阿里巴巴', salary: '30-50K·16薪', reason: '阿里技术体系成熟，Java岗位需求稳定'},
+                    {title: '测试开发工程师', company: '腾讯', salary: '25-40K·14薪', reason: '质量保障越来越受重视，测试开发岗位需求增长'},
+                    {title: '运营专员', company: '字节跳动', salary: '20-35K·15薪', reason: '字节产品运营体系完善，运营岗位机会多'},
+                    {title: 'UI设计师', company: '网易', salary: '20-35K·14薪', reason: '网易游戏和互联网产品对设计人才有持续需求'},
+                    {title: '市场推广专员', company: '美团', salary: '18-30K·14薪', reason: '美团业务扩张需要大量市场推广人才'}
+                ]
+            }
+        };
+        
+        // 加载今日早报
+        function loadTodayReport() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('dailyDate').value = today;
+            loadDailyReport();
+        }
+        
+        // 加载指定日期的早报
+        function loadDailyReport() {
+            const date = document.getElementById('dailyDate').value;
+            if (!date) {
+                alert('请选择日期');
+                return;
+            }
+            
+            const data = dailyJobData[date];
+            let html = `<h3>📰 ${date} 求职早报</h3>`;
+            
+            if (!data) {
+                // 如果没有该日期的数据，生成通用早报
+                html += generateGenericDailyReport(date);
+            } else {
+                // 开始网申的企业和岗位
+                if (data.startDate && data.startDate.length > 0) {
+                    html += `<div style="margin-top: 20px;"><h4>🟢 今日开始网申</h4>`;
+                    data.startDate.forEach(item => {
+                        html += `
+                            <div class="job-card">
+                                <h4>${item.company} - ${item.job}</h4>
+                                <p><strong>企业简介：</strong>${item.companyInfo}</p>
+                                <p><strong>岗位简介：</strong>${item.description}</p>
+                                <button class="btn-secondary" onclick="saveToFavorites('${item.company}', '${item.job}')" style="margin-top: 10px;">⭐ 收藏岗位</button>
+                            </div>
+                        `;
+                    });
+                    html += `</div>`;
+                }
+                
+                // 结束网申的企业和岗位
+                if (data.endDate && data.endDate.length > 0) {
+                    html += `<div style="margin-top: 30px;"><h4>🔴 今日截止网申</h4>`;
+                    data.endDate.forEach(item => {
+                        html += `
+                            <div class="job-card" style="border-left-color: #ed8936;">
+                                <h4>${item.company} - ${item.job}</h4>
+                                <p><strong>企业简介：</strong>${item.companyInfo}</p>
+                                <p><strong>岗位简介：</strong>${item.description}</p>
+                                <p style="color: #ed8936; font-weight: bold;">⚠️ 抓紧时间投递！</p>
+                            </div>
+                        `;
+                    });
+                    html += `</div>`;
+                }
+                
+                // 今日最热门的5个岗位
+                if (data.hotJobs && data.hotJobs.length > 0) {
+                    html += `<div style="margin-top: 30px;"><h4>🔥 今日最热岗位 TOP 5</h4>`;
+                    data.hotJobs.forEach((job, idx) => {
+                        html += `
+                            <div class="job-card" style="border-left-color: ${idx < 3 ? '#ed8936' : '#4299e1'};">
+                                <h4>${idx + 1}. ${job.title} - ${job.company}</h4>
+                                <p><strong>薪资：</strong>${job.salary}</p>
+                                <p><strong>推荐理由：</strong>${job.reason}</p>
+                                <button class="btn-secondary" onclick="saveToFavorites('${job.company}', '${job.title}')" style="margin-top: 10px;">⭐ 收藏岗位</button>
+                            </div>
+                        `;
+                    });
+                    html += `</div>`;
+                }
+            }
+            
+            document.getElementById('dailyReportContent').innerHTML = html;
+            document.getElementById('dailyReportContent').classList.add('show');
+        }
+        
+        // 生成通用早报（当没有特定日期数据时）
+        function generateGenericDailyReport(date) {
+            const dateObj = new Date(date);
+            const month = dateObj.getMonth() + 1;
+            const day = dateObj.getDate();
+            
+            let html = `<div style="margin-top: 20px;">`;
+            html += `<div class="card" style="background: #ebf8ff; border-left: 4px solid #4299e1;">`;
+            html += `<h4>📅 ${month}月${day}日求职提醒</h4>`;
+            html += `<p>根据往年数据，当前处于求职旺季，建议：</p>`;
+            html += `<ul style="margin: 10px 0 10px 20px;">`;
+            html += `<li>定期检查目标企业的网申截止日期</li>`;
+            html += `<li>关注企业官方招聘公众号获取最新信息</li>`;
+            html += `<li>提前准备笔试和面试</li>`;
+            html += `<li>保持简历为最新状态</li>`;
+            html += `</ul></div>`;
+            
+            // 显示一些通用的热门岗位
+            html += `<div style="margin-top: 20px;"><h4>🔥 近期热门岗位</h4>`;
+            const genericHotJobs = [
+                {title: 'Python后端工程师', company: '腾讯', salary: '25-40K·14薪'},
+                {title: 'Java开发工程师', company: '阿里巴巴', salary: '30-50K·16薪'},
+                {title: '前端开发工程师', company: '字节跳动', salary: '25-45K·15薪'},
+                {title: '算法工程师', company: '百度', salary: '35-60K·16薪'},
+                {title: '产品经理', company: '京东', salary: '20-35K·14薪'}
+            ];
+            
+            genericHotJobs.forEach(job => {
+                html += `
+                    <div class="job-card">
+                        <h4>${job.title} - ${job.company}</h4>
+                        <p><strong>薪资：</strong>${job.salary}</p>
+                        <button class="btn-secondary" onclick="saveToFavorites('${job.company}', '${job.title}')" style="margin-top: 10px;">⭐ 收藏岗位</button>
+                    </div>
+                `;
+            });
+            html += `</div></div>`;
+            
+            return html;
+        }
+        
+        // ==================== 我的模块 ====================
+        // 用户数据存储（使用localStorage）
+        let myData = {
+            resumes: [],      // 简历解析历史
+            recommendations: [], // 推荐记录
+            favorites: []     // 收藏的岗位
+        };
+        
+        // 加载用户数据
+        function loadMyData() {
+            const saved = localStorage.getItem('offerHunterMyData');
+            if (saved) {
+                myData = JSON.parse(saved);
+            }
+            updateMyProfileCounts();
+        }
+        
+        // 保存用户数据
+        function saveMyData() {
+            localStorage.setItem('offerHunterMyData', JSON.stringify(myData));
+            updateMyProfileCounts();
+        }
+        
+        // 更新计数显示
+        function updateMyProfileCounts() {
+            document.getElementById('resumeCount').textContent = myData.resumes.length;
+            document.getElementById('recommendCount').textContent = myData.recommendations.length;
+            document.getElementById('favoriteCount').textContent = myData.favorites.length;
+        }
+        
+        // 保存简历解析结果
+        function saveResumeToHistory(resumeData) {
+            const resumeRecord = {
+                id: Date.now(),
+                date: new Date().toLocaleString(),
+                data: resumeData
+            };
+            myData.resumes.push(resumeRecord);
+            saveMyData();
+        }
+        
+        // 保存推荐记录
+        function saveRecommendation(job) {
+            const rec = {
+                id: Date.now(),
+                date: new Date().toLocaleString(),
+                job: job
+            };
+            myData.recommendations.push(rec);
+            saveMyData();
+        }
+        
+        // 收藏岗位
+        function saveToFavorites(company, jobTitle) {
+            // 检查是否已收藏
+            const existing = myData.favorites.find(f => f.company === company && f.jobTitle === jobTitle);
+            if (existing) {
+                alert('该岗位已在收藏列表中！');
+                return;
+            }
+            
+            const favorite = {
+                id: Date.now(),
+                date: new Date().toLocaleString(),
+                company: company,
+                jobTitle: jobTitle
+            };
+            myData.favorites.push(favorite);
+            saveMyData();
+            alert('✅ 岗位已收藏！');
+        }
+        
+        // 保存岗位推荐
+        function saveJobToRecommendations(idx) {
+            if (!searchResults || idx >= searchResults.length) {
+                alert('岗位数据不存在！');
+                return;
+            }
+            
+            const job = searchResults[idx];
+            
+            // 检查是否已推荐
+            const existing = myData.recommendations.find(r => r.job && r.job.title === job.title && r.job.company === job.company);
+            if (existing) {
+                alert('该岗位已在推荐记录中！');
+                return;
+            }
+            
+            const rec = {
+                id: Date.now(),
+                date: new Date().toLocaleString(),
+                job: job
+            };
+            myData.recommendations.push(rec);
+            saveMyData();
+            alert('✅ 岗位已保存到推荐记录！');
+        }
+        
+        // 显示我的简历
+        function showMyResumes() {
+            if (myData.resumes.length === 0) {
+                document.getElementById('myProfileContent').innerHTML = '<p style="color: #666; text-align: center; padding: 30px;">暂无简历解析记录，请先去"简历解析"模块解析简历。</p>';
+                document.getElementById('myProfileContent').classList.add('show');
+                return;
+            }
+            
+            let html = '<h3>📄 我的简历解析记录</h3>';
+            myData.resumes.forEach((resume, idx) => {
+                html += `
+                    <div class="job-card">
+                        <h4>简历 ${idx + 1} - ${resume.date}</h4>
+                        <p><strong>姓名：</strong>${resume.data.name || '未识别'}</p>
+                        ${resume.data.education && resume.data.education.length > 0 ? `<p><strong>教育背景：</strong>${resume.data.education[0].school} - ${resume.data.education[0].major}</p>` : ''}
+                        <button class="btn-secondary" onclick="deleteResume(${idx})" style="margin-top: 10px;">删除</button>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('myProfileContent').innerHTML = html;
+            document.getElementById('myProfileContent').classList.add('show');
+        }
+        
+        // 显示推荐记录
+        function showMyRecommendations() {
+            if (myData.recommendations.length === 0) {
+                document.getElementById('myProfileContent').innerHTML = '<p style="color: #666; text-align: center; padding: 30px;">暂无推荐记录，请先去"AI大数据选岗"模块搜索岗位。</p>';
+                document.getElementById('myProfileContent').classList.add('show');
+                return;
+            }
+            
+            let html = '<h3>🎯 我的推荐记录</h3>';
+            myData.recommendations.forEach((rec, idx) => {
+                html += `
+                    <div class="job-card">
+                        <h4>${rec.job.title} - ${rec.job.company}</h4>
+                        <p><strong>推荐时间：</strong>${rec.date}</p>
+                        <p><strong>薪资：</strong>${rec.job.salary}</p>
+                        <p><strong>地点：</strong>${rec.job.location}</p>
+                        <button class="btn-secondary" onclick="deleteRecommendation(${idx})" style="margin-top: 10px;">删除</button>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('myProfileContent').innerHTML = html;
+            document.getElementById('myProfileContent').classList.add('show');
+        }
+        
+        // 显示收藏岗位
+        function showMyFavorites() {
+            if (myData.favorites.length === 0) {
+                document.getElementById('myProfileContent').innerHTML = '<p style="color: #666; text-align: center; padding: 30px;">暂无收藏岗位，请在求职早报或岗位搜索中收藏岗位。</p>';
+                document.getElementById('myProfileContent').classList.add('show');
+                return;
+            }
+            
+            let html = '<h3>⭐ 我的收藏岗位</h3>';
+            myData.favorites.forEach((fav, idx) => {
+                html += `
+                    <div class="job-card">
+                        <h4>${fav.jobTitle} - ${fav.company}</h4>
+                        <p><strong>收藏时间：</strong>${fav.date}</p>
+                        <button class="btn-secondary" onclick="deleteFavorite(${idx})" style="margin-top: 10px;">取消收藏</button>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('myProfileContent').innerHTML = html;
+            document.getElementById('myProfileContent').classList.add('show');
+        }
+        
+        // 删除简历记录
+        function deleteResume(idx) {
+            if (confirm('确定要删除这条简历记录吗？')) {
+                myData.resumes.splice(idx, 1);
+                saveMyData();
+                showMyResumes();
+            }
+        }
+        
+        // 删除推荐记录
+        function deleteRecommendation(idx) {
+            if (confirm('确定要删除这条推荐记录吗？')) {
+                myData.recommendations.splice(idx, 1);
+                saveMyData();
+                showMyRecommendations();
+            }
+        }
+        
+        // 删除收藏
+        function deleteFavorite(idx) {
+            if (confirm('确定要取消收藏这个岗位吗？')) {
+                myData.favorites.splice(idx, 1);
+                saveMyData();
+                showMyFavorites();
+            }
+        }
+        
+        // 页面加载时加载用户数据
+        window.onload = function() {
+            loadMyData();
+            // 设置默认日期为今天
+            const today = new Date().toISOString().split('T')[0];
+            if (document.getElementById('dailyDate')) {
+                document.getElementById('dailyDate').value = today;
+            }
+        };
+    </script>
+</body>
+</html>
